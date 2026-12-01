@@ -54,7 +54,13 @@ Devolveme un JSON con esta estructura exacta:
     "fecha_emision": string | null,     // NO juzgues si es pasada o futura (no sabes hoy); una emision 2026+ es normal
     "fecha_vencimiento": string | null,
     "nacionalidad": string | null,
-    "domicilio": string | null,      // texto completo del domicilio como aparece en el DNI (calle + numero + piso/dpto si estan)
+    // DOMICILIO (01/12/2026): sale SOLO de la linea "DOMICILIO:" del DORSO. NUNCA uses "LUGAR DE NACIMIENTO"
+    // (que suele decir "CIUDAD DE BUENOS AIRES" y NO es donde vive). Esa linea viene como
+    // "CALLE NUMERO [PISO DPTO] - PROVINCIA - LOCALIDAD/PARTIDO - PAIS" (provincia ANTES que localidad).
+    // Ej.: "ZAPIOLA 194 - BUENOS AIRES - SAN MIGUEL - ARGENTINA" => domicilio "ZAPIOLA 194", provincia "Buenos Aires", localidad "SAN MIGUEL".
+    // "BUENOS AIRES" solo en esa linea es la PROVINCIA, no CABA. Es CABA solo si dice "CIUDAD DE BUENOS AIRES",
+    // "CIUDAD AUTONOMA", "CAPITAL FEDERAL", "CABA" o un barrio porteno.
+    "domicilio": string | null,      // calle + numero + piso/dpto si estan (sin provincia, localidad ni pais)
     "calle": string | null,          // solo el nombre de la calle (sin numero)
     "altura": string | null,         // solo el numero de altura
     "barrio": string | null,         // si localidad leida es un barrio de CABA (Colegiales, Palermo, Belgrano, Caballito, Recoleta, Nunez, etc.), poner ese nombre aca. Si es un municipio o localidad real, dejar null.
