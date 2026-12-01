@@ -323,22 +323,39 @@
       <p>Si ya completaste un formulario F01 con nosotros, podemos traer tus datos para que no los cargues de nuevo.</p>
 
       <div class="field">
-        <label>Tipo de documento</label>
-        <select id="entry-tipoDoc">
-          <option value="DNI">DNI</option>
-          <option value="LC">LC</option>
-          <option value="LE">LE</option>
-          <option value="DNI EXT">DNI EXT</option>
-          <option value="PASAPORTE">PASAPORTE</option>
-        </select>
+        <label>Tipo de solicitante</label>
+        <div class="toggle-group">
+          <button type="button" class="toggle-btn selected" data-field="entryTipo" data-value="fisica" onclick="setEntryTipo('fisica')">Persona física</button>
+          <button type="button" class="toggle-btn" data-field="entryTipo" data-value="juridica" onclick="setEntryTipo('juridica')">Empresa</button>
+        </div>
       </div>
-      <div class="field">
-        <label>Número de documento</label>
-        <input type="text" inputmode="numeric" id="entry-nroDoc" placeholder="Sin puntos ni espacios">
+
+      <div id="entryFisicaFields">
+        <div class="field">
+          <label>Tipo de documento</label>
+          <select id="entry-tipoDoc">
+            <option value="DNI">DNI</option>
+            <option value="LC">LC</option>
+            <option value="LE">LE</option>
+            <option value="DNI EXT">DNI EXT</option>
+            <option value="PASAPORTE">PASAPORTE</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Número de documento</label>
+          <input type="text" inputmode="numeric" id="entry-nroDoc" placeholder="Sin puntos ni espacios">
+        </div>
+        <div class="field">
+          <label>Fecha de nacimiento</label>
+          <input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" class="date-ar" id="entry-fechaNac">
+        </div>
       </div>
-      <div class="field">
-        <label>Fecha de nacimiento</label>
-        <input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" class="date-ar" id="entry-fechaNac">
+
+      <div id="entryEmpresaFields" style="display:none;">
+        <div class="field">
+          <label>CUIT de la empresa</label>
+          <input type="text" inputmode="numeric" id="entry-cuit" placeholder="30-12345678-9">
+        </div>
       </div>
 
       <button class="btn btn-primary btn-block" onclick="tryPreload()">Buscar mis datos</button>
@@ -359,7 +376,7 @@
   <div class="step" id="vwfs-step1">
 
     <div class="section-card">
-      <div class="section-title"><span class="icon">📷</span>Foto del DNI</div>
+      <div class="section-title"><span class="icon">📷</span><span id="dniStepTitle">Foto del DNI</span></div>
 
       <div class="info-callout" style="background: rgba(0,64,193,0.06); border-left-color: var(--vw-cobalt);">
         <strong>Primero el DNI.</strong> Subí las dos caras (frente y dorso). Cuando las subas, vamos a analizarlas con IA para confirmar que se ven bien y <strong>precargar el resto del formulario</strong>. Si quedó bien, avanzás.
@@ -1044,6 +1061,129 @@
     </div>
   </div>
 
+  <!-- ═══════════════════════════════════════ -->
+  <!-- ═══════ PASOS PERSONA JURÍDICA (EMPRESA) ═══════ -->
+  <!-- Se muestran solo si formTipo === 'juridica'. Espejan el F01 jurídica. -->
+
+  <!-- PJ · Datos de la empresa -->
+  <div class="step" id="vwfs-pj-datos">
+    <div class="section-card">
+      <div class="section-title"><span class="icon">🏢</span>Datos de la empresa</div>
+      <div class="field"><label>Razón social</label><input type="text" id="pj-razonSocial" placeholder="Ej: Empresa S.A."></div>
+      <div class="field"><label>CUIT</label><input type="text" id="pj-cuit" placeholder="30-12345678-9" inputmode="numeric"></div>
+      <div class="field"><label>Actividad de la empresa</label><input type="text" id="pj-actividad" placeholder="Ej: Comercio"></div>
+      <div class="field"><label>Fecha de constitución</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" class="date-ar" id="pj-fechaConstitucion"></div>
+    </div>
+    <div class="section-card">
+      <div class="section-title"><span class="icon">💰</span>Datos económicos (último balance)</div>
+      <div class="info-callout">VWFS los pide para evaluar a la empresa.</div>
+      <div class="field"><label>Ingresos por ventas (último balance)</label><input type="text" inputmode="decimal" id="pj-ingVentasUlt" placeholder="$"></div>
+      <div class="field"><label>Ingresos por ventas (año anterior)</label><input type="text" inputmode="decimal" id="pj-ingVentasAnt" placeholder="$"></div>
+      <div class="field"><label>Patrimonio neto (último balance)</label><input type="text" inputmode="decimal" id="pj-patrimonioNeto" placeholder="$"></div>
+      <div class="field"><label>Resultado del ejercicio</label><input type="text" inputmode="text" id="pj-resultadoEjercicio" placeholder="$ (puede ser negativo)"></div>
+    </div>
+    <div class="section-card">
+      <div class="section-title"><span class="icon">📞</span>Contacto de la empresa</div>
+      <div class="field"><label>Celular</label><input type="tel" id="pj-celular" autocomplete="tel"></div>
+      <div class="field"><label>E-mail</label><input type="email" id="pj-email" autocomplete="email"></div>
+      <div class="field"><label>Teléfono fijo <span class="optional">(opcional)</span></label><input type="tel" id="pj-telFijo"></div>
+    </div>
+    <div class="section-card">
+      <div class="section-title"><span class="icon">📜</span>Inscripción</div>
+      <div class="field"><label>Personería otorgada por</label><input type="text" id="pj-personeria" placeholder="Organismo que aprobó la inscripción"></div>
+      <div class="row row-2">
+        <div class="field"><label>Nº inscripción</label><input type="text" id="pj-nroInsc"></div>
+        <div class="field"><label>Fecha inscripción</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" class="date-ar" id="pj-fechaInsc"></div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-title"><span class="icon">🏠</span>Domicilio del estatuto / contrato social</div>
+      <div class="field"><label>Calle</label><input type="text" id="pj-calle"></div>
+      <div class="row row-3">
+        <div class="field"><label>Nro</label><input type="text" id="pj-nro" inputmode="numeric"></div>
+        <div class="field"><label>Piso <span class="optional">(opcional)</span></label><input type="text" id="pj-piso"></div>
+        <div class="field"><label>Dpto / UF <span class="optional">(opcional)</span></label><input type="text" id="pj-dpto"></div>
+      </div>
+      <div class="row row-2">
+        <div class="field"><label>Localidad</label><input type="text" id="pj-localidad"></div>
+        <div class="field"><label>Barrio <span class="optional">(opcional)</span></label><input type="text" id="pj-barrio"></div>
+      </div>
+      <div class="row row-2">
+        <div class="field"><label>Provincia</label><select id="pj-provincia"><option value="">Seleccionar</option><option>CABA</option><option>Buenos Aires</option><option>Catamarca</option><option>Chaco</option><option>Chubut</option><option>Córdoba</option><option>Corrientes</option><option>Entre Ríos</option><option>Formosa</option><option>Jujuy</option><option>La Pampa</option><option>La Rioja</option><option>Mendoza</option><option>Misiones</option><option>Neuquén</option><option>Río Negro</option><option>Salta</option><option>San Juan</option><option>San Luis</option><option>Santa Cruz</option><option>Santa Fe</option><option>Sgo. del Estero</option><option>Tierra del Fuego</option><option>Tucumán</option></select></div>
+        <div class="field"><label>Código postal</label><input type="text" id="pj-cp" inputmode="numeric"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PJ · Datos del firmante -->
+  <div class="step" id="vwfs-pj-firmante">
+    <div class="section-card">
+      <div class="section-title"><span class="icon">✍️</span>Datos del firmante</div>
+      <div class="info-callout">Presidente, o quien surja del estatuto, o apoderado con poder amplio de administración y disposición.</div>
+      <div class="field"><label>Cargo del firmante</label><input type="text" id="pj-cargo" placeholder="Ej: Presidente"></div>
+      <div class="field"><label>Nombre completo</label><input type="text" id="pj-firmNombre"></div>
+      <div class="row row-2">
+        <div class="field"><label>Tipo doc.</label><select id="pj-firmTipoDoc"><option>DNI</option><option>LE</option><option>LC</option><option>Pasaporte</option></select></div>
+        <div class="field"><label>Nº documento</label><input type="text" id="pj-firmNroDoc" inputmode="numeric"></div>
+      </div>
+      <div class="field">
+        <label>Sexo</label>
+        <select id="pj-firmSexo"><option value="">Seleccionar</option><option>Masculino</option><option>Femenino</option><option>X</option></select>
+      </div>
+      <div class="row row-2">
+        <div class="field"><label>Fecha nac.</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" class="date-ar" id="pj-firmFechaNac"></div>
+        <div class="field"><label>Lugar nac. <span class="optional">(opcional)</span></label><input type="text" id="pj-firmLugarNac"></div>
+      </div>
+      <div class="row row-2">
+        <div class="field"><label>Nacionalidad</label><input type="text" id="pj-firmNacionalidad" value="Argentina"></div>
+        <div class="field"><label>Autoridad emisora <span class="optional">(opcional)</span></label><input type="text" id="pj-firmAutoridad"></div>
+      </div>
+      <div class="field"><label>CUIL</label><input type="text" id="pj-firmCuil" inputmode="numeric"></div>
+      <div class="field"><label>Celular</label><input type="tel" id="pj-firmCelular"></div>
+      <div class="field"><label>E-mail</label><input type="email" id="pj-firmEmail"></div>
+      <div class="row row-2">
+        <div class="field"><label>Estado civil</label><select id="pj-firmEstadoCivil"><option value="">Seleccionar</option><option>Soltero/a</option><option>Casado/a</option><option>Divorciado/a</option><option>Viudo/a</option></select></div>
+        <div class="field"><label>Ocupación</label><input type="text" id="pj-firmOcupacion"></div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-title"><span class="icon">🏠</span>Domicilio del firmante (DNI)</div>
+      <div class="field"><label>Calle</label><input type="text" id="pj-firmCalle"></div>
+      <div class="row row-3">
+        <div class="field"><label>Nro</label><input type="text" id="pj-firmNro" inputmode="numeric"></div>
+        <div class="field"><label>Piso <span class="optional">(opcional)</span></label><input type="text" id="pj-firmPiso"></div>
+        <div class="field"><label>Dpto <span class="optional">(opcional)</span></label><input type="text" id="pj-firmDpto"></div>
+      </div>
+      <div class="row row-2">
+        <div class="field"><label>Localidad</label><input type="text" id="pj-firmLocalidad"></div>
+        <div class="field"><label>Provincia</label><select id="pj-firmProvincia"><option value="">Seleccionar</option><option>CABA</option><option>Buenos Aires</option><option>Catamarca</option><option>Chaco</option><option>Chubut</option><option>Córdoba</option><option>Corrientes</option><option>Entre Ríos</option><option>Formosa</option><option>Jujuy</option><option>La Pampa</option><option>La Rioja</option><option>Mendoza</option><option>Misiones</option><option>Neuquén</option><option>Río Negro</option><option>Salta</option><option>San Juan</option><option>San Luis</option><option>Santa Cruz</option><option>Santa Fe</option><option>Sgo. del Estero</option><option>Tierra del Fuego</option><option>Tucumán</option></select></div>
+      </div>
+      <div class="field"><label>Código postal</label><input type="text" id="pj-firmCP" inputmode="numeric"></div>
+    </div>
+  </div>
+
+  <!-- PJ · Operación -->
+  <div class="step" id="vwfs-pj-operacion">
+    <div class="section-card">
+      <div class="section-title"><span class="icon">📋</span>Datos de la operación</div>
+      <div class="field">
+        <label>Condición frente al IVA</label>
+        <div class="toggle-group">
+          <button type="button" class="toggle-btn" data-field="pj-iva" data-value="FC A">Factura A</button>
+          <button type="button" class="toggle-btn" data-field="pj-iva" data-value="FC B">Factura B</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Uso de la unidad</label>
+        <div class="toggle-group">
+          <button type="button" class="toggle-btn" data-field="pj-uso" data-value="Privado">Privado</button>
+          <button type="button" class="toggle-btn" data-field="pj-uso" data-value="Taxi">Taxi</button>
+          <button type="button" class="toggle-btn" data-field="pj-uso" data-value="Remis">Remis</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ═══════ SUCCESS SCREEN ═══════ -->
   <section id="successScreen" class="step">
     <div class="section-card" id="uploadingState">
@@ -1159,6 +1299,33 @@
   // el panel — el cliente NO lo elige.
   const TOTAL_STEPS = 6;
   const STEP_LABELS = ['Foto del DNI', 'Identificación', 'Estado civil', 'Laboral e ingresos', 'Vivienda y cotitular', 'Resumen'];
+
+  // ═══════ TIPO DE SOLICITANTE (física / jurídica) ═══════
+  // El VWFS nació solo para persona física. 'juridica' usa un set de pasos
+  // propio (espejo del F01 empresa): DNI del firmante → empresa → firmante →
+  // operación → resumen. Reusa los contenedores vwfs-step1 (DNI) y vwfs-step6
+  // (resumen); los del medio son vwfs-pj-*.
+  let formTipo = 'fisica';   // 'fisica' | 'juridica' — el formulario que se está cargando
+  let entryTipo = 'fisica';  // lo elegido en la pantalla de entrada
+  const STEPS_BY = {
+    fisica:   ['vwfs-step1','vwfs-step2','vwfs-step3','vwfs-step4','vwfs-step5','vwfs-step6'],
+    juridica: ['vwfs-step1','vwfs-pj-datos','vwfs-pj-firmante','vwfs-pj-operacion','vwfs-step6'],
+  };
+  const LABELS_BY = {
+    fisica:   STEP_LABELS,
+    juridica: ['DNI del firmante','Datos de la empresa','Datos del firmante','Operación','Resumen'],
+  };
+  function stepIds()    { return STEPS_BY[formTipo]; }
+  function totalSteps() { return stepIds().length; }
+  function stepLabels() { return LABELS_BY[formTipo]; }
+  function setEntryTipo(t) {
+    entryTipo = t;
+    const f = document.getElementById('entryFisicaFields');
+    const e = document.getElementById('entryEmpresaFields');
+    if (f) f.style.display = t === 'fisica' ? '' : 'none';
+    if (e) e.style.display = t === 'juridica' ? '' : 'none';
+    const st = document.getElementById('entryStatus'); if (st) st.style.display = 'none';
+  }
   let currentStep = 0;
   const toggleValues = {};
   let generatedPDFBlob = null;
@@ -1239,6 +1406,15 @@
   function parseARS(v) {
     if (v == null) return '';
     return String(v).replace(/[^\d]/g, '');
+  }
+
+  // Como fmtARS pero conserva el signo negativo (ej: Resultado del ejercicio con pérdida).
+  function fmtARSsigned(v) {
+    if (v == null || v === '') return '';
+    const neg = /^\s*[-(]/.test(String(v));
+    const n = Number(String(v).replace(/[^\d]/g, ''));
+    if (!isFinite(n) || n === 0) return (String(v).replace(/[^\d]/g, '') === '0') ? '$ 0' : '';
+    return (neg ? '-$ ' : '$ ') + n.toLocaleString('es-AR');
   }
 
   function setField(id, value) {
@@ -1949,6 +2125,8 @@
 
   // ═══════ ENTRY SCREEN: precarga desde F01 ═══════
   async function tryPreload() {
+    if (entryTipo === 'juridica') { return tryPreloadEmpresa(); }
+    formTipo = 'fisica';
     const tipoDoc = g('entry-tipoDoc');
     const nroDoc = g('entry-nroDoc').trim();
     const fechaNac = g('entry-fechaNac');
@@ -2161,8 +2339,127 @@
     if (d['Cond. IVA']) setToggle('tipoIva', d['Cond. IVA']);
   }
 
+  // ═══════ ENTRY SCREEN (EMPRESA): precarga desde F01 jurídica por CUIT ═══════
+  async function tryPreloadEmpresa() {
+    const cuitRaw = g('entry-cuit').trim();
+    const cuitDig = cuitRaw.replace(/\D/g, '');
+    const statusEl = document.getElementById('entryStatus');
+
+    if (cuitDig.length < 11) {
+      statusEl.className = 'info-callout err';
+      statusEl.textContent = 'Completá el CUIT de la empresa (11 dígitos).';
+      statusEl.style.display = '';
+      return;
+    }
+
+    statusEl.className = 'info-callout';
+    statusEl.textContent = 'Buscando los datos de la empresa…';
+    statusEl.style.display = '';
+
+    try {
+      // La búsqueda la hace el servidor (f01-buscar) con tipoPersona=juridica:
+      // matchea por CUIT (normalizado a dígitos), sin pedir fecha de nacimiento.
+      const res = await gatewayFetch('f01-buscar', { cuit: cuitRaw, tipoPersona: 'juridica' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const out = await res.json();
+      const match = out && out.match;
+
+      if (!match) {
+        statusEl.className = 'info-callout err';
+        statusEl.innerHTML =
+          '<strong>Primero necesitás cargar el F01 de la empresa.</strong><br>' +
+          'No encontramos un F01 de persona jurídica con ese CUIT. Cargalo y al terminar ' +
+          'volvés acá automáticamente.' +
+          '<a href="index.html?return=vwfs" class="btn btn-primary btn-block" style="margin-top:12px; display:inline-block; text-decoration:none; text-align:center;">Ir a cargar el F01 →</a>';
+        return;
+      }
+
+      formTipo = 'juridica';
+      prefillFromF01Juridica(match);
+      matchedF01Id = match.id;
+
+      // Si el F01 jurídica ya tenía el DNI del firmante validado por IA, lo reusamos.
+      const f01Calidad = match.dni_analisis && match.dni_analisis.calidad;
+      const f01TieneDniValido = f01Calidad && f01Calidad.ok_global === true
+        && match.dni_frente_url && match.dni_dorso_url;
+
+      if (f01TieneDniValido) {
+        dniAnalisis = match.dni_analisis;
+        dniAnalisisOk = true;
+        dniFrenteUrlUploaded = match.dni_frente_url;
+        dniDorsoUrlUploaded = match.dni_dorso_url;
+        statusEl.className = 'info-callout ok';
+        statusEl.textContent = '¡Listo! Traemos los datos de la empresa y el DNI del firmante ya validado.';
+        setTimeout(() => { startForm(); currentStep = 2; showStep(2); }, 900);
+      } else {
+        statusEl.className = 'info-callout ok';
+        statusEl.textContent = '¡Listo! Traemos los datos de la empresa. Ahora pedimos el DNI del firmante para validarlo.';
+        setTimeout(() => startForm(), 900);
+      }
+    } catch (e) {
+      console.error(e);
+      statusEl.className = 'info-callout err';
+      statusEl.textContent = 'Hubo un problema buscando la empresa. Probá de nuevo en unos segundos.';
+    }
+  }
+
+  // Mapea el F01 jurídica (keys de getPJData del F01) a los campos pj-* del VWFS.
+  function prefillFromF01Juridica(row) {
+    const d = row.datos || {};
+    const splitDir = (dir, calleId, nroId) => {
+      const m = (dir || '').match(/^(.*?)\s+(\d+\w*)$/);
+      if (m) { setField(calleId, m[1]); setField(nroId, m[2]); }
+      else setField(calleId, dir || '');
+    };
+
+    // Empresa
+    setField('pj-razonSocial', d['Razón social'] || row.nombre || '');
+    setField('pj-cuit', d['CUIT'] || row.documento || '');
+    setField('pj-actividad', d['Actividad']);
+    setField('pj-celular', d['Celular'] || row.celular || '');
+    setField('pj-email', d['E-mail'] || row.email || '');
+    setField('pj-telFijo', d['Tel. fijo']);
+    setField('pj-personeria', d['Personería']);
+    setField('pj-nroInsc', d['Nº inscr.']);
+    setField('pj-fechaInsc', isoToDdmm(d['Fecha inscr.']));
+    splitDir(d['Dirección'], 'pj-calle', 'pj-nro');
+    setField('pj-localidad', d['Localidad']);
+    setField('pj-barrio', d['Barrio']);
+    setField('pj-provincia', d['Provincia']);
+    setField('pj-cp', d['CP']);
+
+    // Firmante
+    setField('pj-cargo', d['Cargo']);
+    setField('pj-firmNombre', d['Nombre']);
+    const docF = (d['Doc.'] || '').split(' ');
+    if (docF.length >= 2) { setField('pj-firmTipoDoc', docF[0]); setField('pj-firmNroDoc', docF.slice(1).join(' ')); }
+    setField('pj-firmSexo', d['Sexo']);
+    setField('pj-firmFechaNac', isoToDdmm(d['Fecha nac.']));
+    setField('pj-firmLugarNac', d['Lugar nac.']);
+    if (d['Nacionalidad']) setField('pj-firmNacionalidad', d['Nacionalidad']);
+    setField('pj-firmAutoridad', d['Autoridad emisora']);
+    setField('pj-firmCuil', d['CUIL']);
+    setField('pj-firmCelular', d['Celular (FIRMANTE)']);
+    setField('pj-firmEmail', d['E-mail (FIRMANTE)']);
+    setField('pj-firmEstadoCivil', d['Estado civil']);
+    setField('pj-firmOcupacion', d['Ocupación']);
+    splitDir(d['Dirección (DOM. FIRMANTE)'], 'pj-firmCalle', 'pj-firmNro');
+    setField('pj-firmLocalidad', d['Localidad (DOM. FIRMANTE)']);
+    setField('pj-firmProvincia', d['Provincia (DOM. FIRMANTE)']);
+    setField('pj-firmCP', d['CP (DOM. FIRMANTE)']);
+
+    // Operación
+    if (d['Cond. IVA']) setToggle('pj-iva', d['Cond. IVA']);
+    if (d['Uso unidad']) setToggle('pj-uso', d['Uso unidad']);
+
+    // DNI del firmante heredado del F01 (para adjuntar al registro/panel).
+    if (d['DNI Firmante Frente URL'] && !dniFrenteUrlUploaded) dniFrenteUrlUploaded = d['DNI Firmante Frente URL'];
+    if (d['DNI Firmante Dorso URL'] && !dniDorsoUrlUploaded) dniDorsoUrlUploaded = d['DNI Firmante Dorso URL'];
+  }
+
   function startFresh() {
     matchedF01Id = null;
+    formTipo = (entryTipo === 'juridica') ? 'juridica' : 'fisica';
     startForm();
   }
 
@@ -2176,17 +2473,23 @@
 
     const container = document.getElementById('progressSteps');
     container.innerHTML = '';
-    for (let i = 0; i < TOTAL_STEPS; i++) {
+    for (let i = 0; i < totalSteps(); i++) {
       container.innerHTML += '<div class="progress-step"></div>';
     }
     showStep(currentStep);
   }
 
   function showStep(n) {
+    const total = totalSteps();
+    const ids = stepIds();
     document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
-    // n → vwfs-step{n} directo (vwfs-step1 = DNI, ... vwfs-step6 = Resumen).
-    const stepEl = document.getElementById('vwfs-step' + n);
+    // n (1-based) → contenedor según el tipo de solicitante.
+    const stepEl = document.getElementById(ids[n-1]);
     if (stepEl) stepEl.classList.add('active');
+
+    // Paso de DNI: en empresa es el DNI del firmante.
+    const dniTitle = document.getElementById('dniStepTitle');
+    if (dniTitle) dniTitle.textContent = formTipo === 'juridica' ? 'Foto del DNI del firmante' : 'Foto del DNI';
 
     const steps = document.querySelectorAll('.progress-step');
     steps.forEach((s, i) => {
@@ -2194,11 +2497,11 @@
       if (i + 1 === n) s.classList.add('active');
       else if (i + 1 < n) s.classList.add('done');
     });
-    document.getElementById('progressLabel').textContent = 'Paso ' + n + ' de ' + TOTAL_STEPS + ' — ' + STEP_LABELS[n-1];
+    document.getElementById('progressLabel').textContent = 'Paso ' + n + ' de ' + total + ' — ' + stepLabels()[n-1];
 
     document.getElementById('btnBack').style.display = n === 1 ? 'none' : '';
     const btnNext = document.getElementById('btnNext');
-    if (n === TOTAL_STEPS) {
+    if (n === total) {
       btnNext.textContent = 'Enviar formulario ✓';
       btnNext.className = 'btn btn-send';
     } else {
@@ -2206,7 +2509,7 @@
       btnNext.className = 'btn btn-primary';
     }
 
-    if (n === TOTAL_STEPS) buildSummary();
+    if (n === total) buildSummary();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -2219,7 +2522,7 @@
     }
     // De step 2 en adelante chequeamos campos obligatorios visibles.
     if (currentStep >= 2) {
-      const stepEl = document.getElementById('vwfs-step' + currentStep);
+      const stepEl = document.getElementById(stepIds()[currentStep - 1]);
       if (stepEl) {
         const missing = findMissingFields(stepEl);
         if (missing.length) {
@@ -2234,7 +2537,8 @@
       }
     }
     // Paso 4 (Laboral): Monotributista / Resp. Inscripto exigen constancia de ARCA verificada.
-    if (currentStep === 4) {
+    // Solo aplica a persona física (en empresa el paso 4 es Operación).
+    if (formTipo === 'fisica' && currentStep === 4) {
       const cond = toggleValues['indepCondicion'];
       const pideConst = toggleValues['sitLaboral'] === 'Independiente' &&
                         (cond === 'Monotributista' || cond === 'Responsable Inscripto');
@@ -2251,13 +2555,14 @@
         }
       }
     }
-    if (currentStep === 2) {
+    // Banco Francés: solo persona física (paso 2 = Identificación/ingreso).
+    if (formTipo === 'fisica' && currentStep === 2) {
       if (!validateBcoFrances()) {
         document.getElementById('bcoError').scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
     }
-    if (currentStep === TOTAL_STEPS) { generatePDF(); return; }
+    if (currentStep === totalSteps()) { generatePDF(); return; }
     currentStep++;
     showStep(currentStep);
   }
@@ -2314,7 +2619,69 @@
   }
 
   // ═══════ DATA EXTRACTION ═══════
+  // Datos de la EMPRESA (persona jurídica). Espeja getPJData del F01.
+  function getAllDataJuridica() {
+    const items = [
+      ['— EMPRESA —', ''],
+      ['Razón social', g('pj-razonSocial')],
+      ['CUIT', g('pj-cuit')],
+      ['Actividad', g('pj-actividad')],
+      ['Fecha constitución', gDate('pj-fechaConstitucion')],
+      ['Celular', g('pj-celular')],
+      ['E-mail', g('pj-email')],
+      ['Tel. fijo', g('pj-telFijo')],
+      ['Personería', g('pj-personeria')],
+      ['Nº inscr.', g('pj-nroInsc')],
+      ['Fecha inscr.', gDate('pj-fechaInsc')],
+      ['— DATOS ECONÓMICOS (BALANCE) —', ''],
+      ['Ingresos por ventas (últ. balance)', fmtARS(g('pj-ingVentasUlt'))],
+      ['Ingresos por ventas (año ant.)', fmtARS(g('pj-ingVentasAnt'))],
+      ['Patrimonio neto (últ. balance)', fmtARS(g('pj-patrimonioNeto'))],
+      ['Resultado del ejercicio', fmtARSsigned(g('pj-resultadoEjercicio'))],
+      ['— DOMICILIO ESTATUTO —', ''],
+      ['Dirección', [g('pj-calle'), g('pj-nro')].filter(Boolean).join(' ')],
+      ['Piso', g('pj-piso')],
+      ['Dpto', g('pj-dpto')],
+      ['Localidad', g('pj-localidad')],
+      ['Barrio', g('pj-barrio')],
+      ['Provincia', g('pj-provincia')],
+      ['CP', g('pj-cp')],
+      ['— FIRMANTE —', ''],
+      ['Cargo', g('pj-cargo')],
+      ['Nombre', g('pj-firmNombre')],
+      ['Doc.', (g('pj-firmTipoDoc') + ' ' + g('pj-firmNroDoc')).trim()],
+      ['Sexo', g('pj-firmSexo')],
+      ['Fecha nac.', gDate('pj-firmFechaNac')],
+      ['Lugar nac.', g('pj-firmLugarNac')],
+      ['Nacionalidad', g('pj-firmNacionalidad')],
+      ['Autoridad emisora', g('pj-firmAutoridad')],
+      ['CUIL', g('pj-firmCuil')],
+      ['Celular', g('pj-firmCelular')],
+      ['E-mail', g('pj-firmEmail')],
+      ['Estado civil', g('pj-firmEstadoCivil')],
+      ['Ocupación', g('pj-firmOcupacion')],
+      ['— DOM. FIRMANTE —', ''],
+      ['Dirección', [g('pj-firmCalle'), g('pj-firmNro')].filter(Boolean).join(' ')],
+      ['Piso', g('pj-firmPiso')],
+      ['Dpto', g('pj-firmDpto')],
+      ['Localidad', g('pj-firmLocalidad')],
+      ['Provincia', g('pj-firmProvincia')],
+      ['CP', g('pj-firmCP')],
+      ['— OPERACIÓN —', ''],
+      ['Cond. IVA', toggleValues['pj-iva'] || ''],
+      ['Uso unidad', toggleValues['pj-uso'] || ''],
+    ];
+    const dniCargado = !!(dniImages.frente && dniImages.dorso);
+    items.push(
+      ['— DOCUMENTACIÓN —', ''],
+      ['DNI firmante cargado', dniCargado ? 'Sí ✓ (frente + dorso)' : (dniFrenteUrlUploaded ? 'Sí ✓ (del F01)' : 'No')],
+      ['DNI validado IA', dniAnalisisOk ? 'Sí ✓' : 'No'],
+    );
+    return items;
+  }
+
   function getAllData() {
+    if (formTipo === 'juridica') return getAllDataJuridica();
     const items = [
       ['— IDENTIFICACIÓN —', ''],
       ['Iden. tributaria', (toggleValues['idenTrib'] || '') + ' ' + g('idenTribNro')],
@@ -2488,7 +2855,12 @@
     doc.setFontSize(10);
     doc.setTextColor(90, 107, 127);
     doc.text('Tito González Automotores · ' + new Date().toLocaleDateString('es-AR'), pageW / 2, y, { align: 'center' });
-    y += 10;
+    y += 6;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(0, 64, 193);
+    doc.text(formTipo === 'juridica' ? 'PERSONA JURÍDICA' : 'PERSONA FÍSICA', pageW / 2, y, { align: 'center' });
+    y += 8;
 
     const items = getAllData();
     doc.setFontSize(10);
@@ -2524,7 +2896,9 @@
     await addDniPagesToPdf(doc);
 
     goToSuccessScreen();
-    const fullName = (g('apellido') + ' ' + g('nombre')).trim() || 'Cliente';
+    const fullName = formTipo === 'juridica'
+      ? (g('pj-razonSocial') || 'Empresa')
+      : ((g('apellido') + ' ' + g('nombre')).trim() || 'Cliente');
     uploadToSupabase(doc, fullName);
   }
 
@@ -2707,11 +3081,13 @@
           (constanciaState.vigencia_desde ? ' · vig. ' + constanciaState.vigencia_desde : '');
       }
 
+      const esJuridica = formTipo === 'juridica';
       const basePayload = {
-        nombre: (g('apellido') + ', ' + g('nombre')).trim(),
-        documento: g('tipoDoc') + ' ' + g('nroDoc'),
-        email: g('email'),
-        celular: g('celular'),
+        tipo: formTipo,
+        nombre: esJuridica ? g('pj-razonSocial') : (g('apellido') + ', ' + g('nombre')).trim(),
+        documento: esJuridica ? g('pj-cuit') : (g('tipoDoc') + ' ' + g('nroDoc')),
+        email: esJuridica ? g('pj-email') : g('email'),
+        celular: esJuridica ? g('pj-celular') : g('celular'),
         vendedor: (editingRecord && editingRecord.vendedor) || null, // lo asigna el panel, no el cliente; en edición se conserva
         pdf_url: supabasePdfUrl,
         datos: datosObj,

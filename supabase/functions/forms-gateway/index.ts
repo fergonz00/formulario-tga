@@ -338,6 +338,24 @@ Deno.serve(async (req: Request) => {
   try {
     // ─── Acciones de CLIENTE (sin login, acotadas) ───
     if (action === "f01-buscar") {
+      // EMPRESA (persona jurídica): busca por CUIT contra tipo=juridica, sin
+      // fecha de nacimiento. El F01 jurídica guarda documento = CUIT y datos.CUIT.
+      if (String(body?.tipoPersona || "") === "juridica" || body?.cuit) {
+        const cuitDig = String(body?.cuit || body?.documento || "").replace(/\D/g, "");
+        if (cuitDig.length < 11) return json({ error: "Faltan datos" }, 400);
+        const r = await svc(
+          `formularios_f01?tipo=eq.juridica&order=created_at.desc&limit=100`,
+        );
+        const rows = await r.json().catch(() => []);
+        const norm = (s: unknown) => String(s || "").replace(/\D/g, "");
+        const match = Array.isArray(rows)
+          ? rows.find((x: any) =>
+              norm(x?.documento) === cuitDig ||
+              (x?.datos && norm(x.datos["CUIT"]) === cuitDig))
+          : null;
+        return json({ match: match || null });
+      }
+      // PERSONA FÍSICA: documento + fecha de nac. (la fecha evita enumerar).
       const documento = String(body?.documento || "").trim();
       const fechaNac = toDdmm(String(body?.fechaNac || ""));
       if (!documento || !fechaNac) return json({ error: "Faltan datos" }, 400);
