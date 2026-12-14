@@ -158,6 +158,25 @@ export function parseMRZ(
     }
   }
 
+  // Variante del mismo corrimiento al reves (caso real 14/12/2026): el modelo
+  // lee el chevron de relleno que separa el numero de 8 digitos del DV como si
+  // fuera un digito (p.ej. NNNNNNNN<C se transcribe NNNNNNNN0<C). El campo
+  // documento queda con 9 digitos, el DV leido cae sobre un chevron (no es un
+  // digito) y el DV real queda un lugar mas a la derecha.
+  // Recortamos al numero de 8 digitos y tomamos el DV del primer digito que
+  // sigue; solo se corrige si ese DV cierra, igual que la reparacion de arriba.
+  if (
+    reparaciones.length === 0 && /^\d{9}$/.test(campoDoc) && !/^\d$/.test(dvDoc)
+  ) {
+    const campoCand = campoDoc.slice(0, 8).padEnd(9, "<");
+    const dvCand = (l1.slice(15).match(/\d/) || [])[0] || "";
+    if (/^\d$/.test(dvCand) && dvICAO(campoCand) === Number(dvCand)) {
+      campoDoc = campoCand;
+      dvDoc = dvCand;
+      reparaciones.push("documento");
+    }
+  }
+
   const nroDocumento = campoDoc.replace(/</g, "").replace(/\D/g, "");
 
   const fNacRaw = p2.slice(0, 6);
@@ -745,7 +764,7 @@ export function peritar(e: EntradaPeritaje): ResultadoPeritaje {
       amarillo(
         "MRZ_DOC_CORRIMIENTO",
         "La MRZ del dorso vino transcripta con un corrimiento",
-        `Faltaba el chevron de relleno del campo documento, asi que el digito verificador quedo pegado al numero. Corregido: el numero real es ${mrz.nroDocumento}. No es evidencia de adulteracion, pero conviene mirar el dorso.`,
+        `El chevron de relleno del campo documento se perdio o se leyo como un digito, asi que el numero salio con un digito de mas. Corregido: el numero real es ${mrz.nroDocumento}. No es evidencia de adulteracion, pero conviene mirar el dorso.`,
       );
     }
 
