@@ -369,6 +369,7 @@ Deno.serve(async (req: Request) => {
       forenseFrente: forFrente,
       forenseDorso: forDorso,
       origenPDF: !!origen_pdf,
+      esDigital: !!parsed.es_dni_digital,
     });
 
     if (autenticidad.nivel === "rojo") {

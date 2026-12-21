@@ -112,7 +112,11 @@ Devolveme un JSON con esta estructura exacta:
     // Tu evaluacion global de si la imagen fue generada o retocada con IA.
     "motivo_sospecha": string
     // "" si sospecha_ia es "no".
-  }
+  },
+  "es_dni_digital": boolean
+  // true SOLO si estas imagenes son el DNI DIGITAL (credencial virtual de la app
+  // Mi Argentina), no una foto del DNI fisico de plastico. Ver la seccion
+  // "DNI DIGITAL" mas abajo. Ante la duda, false.
 }
 
 Como peritar la MRZ:
@@ -125,6 +129,47 @@ Criterios de calidad:
 - "bordes_cortados": true si falta algun borde del DNI (ej. la esquina se sale del encuadre).
 - "blur": true si hay movimiento, foco malo, o texto borroso.
 - "fondo_blanco": true SOLO si el DNI esta apoyado sobre una superficie blanca (o muy clara) y lisa que hace contraste con el color del DNI. false si esta sobre madera, tela, alfombra, superficie con patron, color oscuro, o sobre la mano. El fondo blanco es importante porque hace que los bordes del DNI sean nitidamente distinguibles.
+
+DNI DIGITAL (credencial virtual de Mi Argentina) - IMPORTANTE:
+Cada vez mas gente presenta el DNI DIGITAL en vez de una foto del plastico. Es un
+documento oficial valido. La seña MAS CONFIABLE, y la que define es_dni_digital=true,
+es el "chrome" de la app alrededor de la tarjeta:
+- La tarjeta es un RENDER PLANO (sin brillos, sombras, espesor ni reflejos de un
+  plastico fotografiado) con esquinas redondeadas, FLOTANDO sobre un fondo liso
+  uniforme gris muy claro / blanco (el fondo de la app), no apoyada en una mesa.
+- Arriba de la tarjeta aparece el NOMBRE Y APELLIDO del titular como un ENCABEZADO
+  en negrita (tipografia de la app, distinta a la del DNI). Ese encabezado es el tell
+  decisivo: una foto de un DNI fisico NUNCA trae el nombre impreso como titulo arriba.
+- En el DORSO suele haber unos puntitos de carrusel (dos o tres puntos, uno relleno)
+  centrados abajo: es el paginador de la app.
+Si ves ESE encabezado con el nombre arriba de un render plano sobre fondo uniforme,
+es DNI digital aunque falte el QR. (El QR en el frente puede estar o NO estar: no lo
+exijas.) Contenido tipico:
+- El FRENTE trae todos los datos y el encabezado "DOCUMENTO NACIONAL DE IDENTIDAD",
+  con PDF417 (y a veces, no siempre, un QR).
+- El DORSO muestra "DOMICILIO:" y "LUGAR DE NACIMIENTO:" pero NO trae la zona de
+  lectura mecanica (MRZ, las 3 lineas con chevrones) ni el CUIL: esa parte de abajo
+  viene vacia o como un patron de seguridad sin texto.
+
+Si es DNI digital, poni "es_dni_digital": true y aplica estas reglas:
+- Que el encabezado con el nombre (fuente de la app) se vea distinto a la tipografia
+  de la tarjeta es NORMAL del formato: NO lo marques como "tipografia inconsistente"
+  ni subas sospecha_ia por eso.
+- La AUSENCIA de MRZ y CUIL en el dorso es NORMAL en este formato. NO marques por
+  eso dorso.legible=false, dorso.blur=true ni dorso.ok=false. Juzga la calidad del
+  dorso SOLO por lo que SI muestra: que "DOMICILIO" y "LUGAR DE NACIMIENTO" se lean.
+- "mrz": las 3 lineas van en null (no existen en el digital).
+- Que la ventana del retrato fantasma venga vacia o que no haya MRZ es parte del
+  formato: NO es manipulacion. Poni ghost_portrait_correcto = null y NO subas
+  sospecha_ia por eso. Que sea una captura de pantalla del DNI digital NO es
+  sospechoso por si solo.
+- SEGUIS controlando lo real: si ves datos incoherentes, texto reescrito encima,
+  OTRA persona, el QR/PDF417 como ruido inventado, o señales claras de edicion con
+  IA, marcalo igual (sospecha_ia / señales), sea digital o no.
+
+Si NO es el DNI digital (es una foto del DNI fisico de plastico), "es_dni_digital":
+false y TODO sigue como siempre: el dorso DEBE traer la MRZ legible, y si no se lee
+el dorso no cumple.
 
 Datos que el cliente completo en el formulario (solo para tu contexto, NO los uses para completar campos si no se leen en la imagen):
 ${JSON.stringify(datero, null, 2)}

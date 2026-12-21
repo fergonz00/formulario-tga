@@ -663,6 +663,13 @@ export type EntradaPeritaje = {
   /** true si el documento llego dentro de un PDF (pierde EXIF/C2PA). */
   origenPDF?: boolean;
   /**
+   * true si es el DNI DIGITAL (credencial virtual de Mi Argentina): no trae MRZ
+   * ni CUIL en el dorso a proposito. En ese caso la ausencia de MRZ no se marca
+   * como "ilegible" (no hay mejor foto) y se deja constancia aparte. El resto de
+   * los controles (IA/C2PA, visual, frente) siguen corriendo igual.
+   */
+  esDigital?: boolean;
+  /**
    * true si del PDF se pudieron sacar las imagenes embebidas y el forense de
    * `forenseFrente`/`forenseDorso` corresponde a ellas. En ese caso el PDF NO
    * queda en amarillo: se perita igual que una foto suelta, solo que sin EXIF.
@@ -728,11 +735,22 @@ export function peritar(e: EntradaPeritaje): ResultadoPeritaje {
   }
 
   if (!mrz) {
-    amarillo(
-      "MRZ_ILEGIBLE",
-      "No se pudo leer la MRZ del dorso",
-      "Sin las 3 lineas del dorso no se puede cruzar el frente contra el dorso. Pedir una foto del dorso mas nitida.",
-    );
+    if (e.esDigital) {
+      // DNI digital (Mi Argentina): el dorso no trae MRZ a proposito. No se pide
+      // "otra foto mas nitida" (no existe); queda constancia de que se tomo un
+      // digital sin cruce de dorso. El resto de los controles siguen corriendo.
+      amarillo(
+        "DNI_DIGITAL",
+        "Documento digital (Mi Argentina), sin MRZ",
+        "Es la credencial virtual del DNI: no trae la zona de lectura mecanica del dorso, asi que no se puede cruzar frente contra dorso. Se valida por los datos del frente y el analisis del archivo. Formato oficial valido.",
+      );
+    } else {
+      amarillo(
+        "MRZ_ILEGIBLE",
+        "No se pudo leer la MRZ del dorso",
+        "Sin las 3 lineas del dorso no se puede cruzar el frente contra el dorso. Pedir una foto del dorso mas nitida.",
+      );
+    }
   } else {
     // Los verificadores de campo son cortos (6 a 9 caracteres) y muy confiables
     // de transcribir: si uno no cierra, el dato fue tocado.
