@@ -759,15 +759,16 @@
   };
 
   // ═══════ PLANES DE AHORRO (grilla vigente — actualizar cada mes) ═══════
-  // Circular AVW 72/26 (19/09/2026): los 6 planes 70/30 con adjudicación asegurada en cuota 3 u 8.
-  // Valores móviles: Listas N° 833/834, vigencia 04/11/2026 (suben los 6).
+  // 70/30, 84 cuotas. Los x749 (AVW 72/26) adjudican asegurado en la cuota 3 u 8; los x259 (AVW 107, 110,
+  // 113 y 115/26, dic-26) en la cuota 2, 5 o 9. Los valores móviles los actualiza solo planes/scripts/actualizar_grilla_planes.py.
+  // Valores móviles: grilla vigencia 05/12/2026 (Lista N° 836).
   const PLANES_AHORRO = [
-    { modelo:'TERA TREND MSI MT MY26 (DF11T4)',              valorMovil:'38.625.400', codigoPlan:'TER749', codigoSusc:'DF11T4TER749001', tipo:'70/30 - Asegurada cuota 3 u 8' },
-    { modelo:'NIVUS SENSE 170 TSI MT MY27 (CH21R4)',         valorMovil:'34.974.950', codigoPlan:'NIV749', codigoSusc:'CH21R4NIV749001', tipo:'70/30 - Asegurada cuota 3 u 8' },
-    { modelo:'T-CROSS SENSE 170 TSI MT MY27 (BF3PD4)',       valorMovil:'39.844.500', codigoPlan:'TCR749', codigoSusc:'BF3PD4TCR749001', tipo:'70/30 - Asegurada cuota 3 u 8' },
-    { modelo:'POLO ROBUST MSI MT MY26 (BZ3RT4)',             valorMovil:'30.373.650', codigoPlan:'ROB749', codigoSusc:'BZ3RT4ROB749001', tipo:'70/30 - Asegurada cuota 3 u 8' },
-    { modelo:'VIRTUS SENSE MSI MT (BZ4ET4)',                 valorMovil:'35.371.750', codigoPlan:'VIR749', codigoSusc:'BZ4ET4VIR749001', tipo:'70/30 - Asegurada cuota 3 u 8' },
-    { modelo:'AMAROK Trendline TDI MT 4x2 G2 MY25/26/27 (AGDA43)', valorMovil:'53.133.050', codigoPlan:'AMA749', codigoSusc:'AGDA43AMA749001', tipo:'70/30 - Asegurada cuota 3 u 8' }
+    { modelo:'TERA TREND MSI MT MY26 (DF11T4)',              valorMovil:'39.591.050', codigoPlan:'TER259', codigoSusc:'DF11T4TER259001', tipo:'70/30 - Asegurada cuota 2, 5 o 9' },
+    { modelo:'NIVUS SENSE 170 TSI MT MY27 (CH21R4)',         valorMovil:'35.849.300', codigoPlan:'NIV259', codigoSusc:'CH21R4NIV259001', tipo:'70/30 - Asegurada cuota 2, 5 o 9' },
+    { modelo:'T-CROSS SENSE 170 TSI MT MY27 (BF3PD4)',       valorMovil:'40.840.600', codigoPlan:'TCR749', codigoSusc:'BF3PD4TCR749001', tipo:'70/30 - Asegurada cuota 3 u 8' },
+    { modelo:'POLO ROBUST MSI MT MY27 (BZ3RT4)',             valorMovil:'31.222.800', codigoPlan:'ROB259', codigoSusc:'BZ3RT4ROB259001', tipo:'70/30 - Asegurada cuota 2, 5 o 9' },
+    { modelo:'VIRTUS SENSE MSI MT (BZ4ET4)',                 valorMovil:'36.256.050', codigoPlan:'VIR749', codigoSusc:'BZ4ET4VIR749001', tipo:'70/30 - Asegurada cuota 3 u 8' },
+    { modelo:'AMAROK Trendline TDI MT 4x2 G2 MY25/26/27 (AGDA43)', valorMovil:'54.195.700', codigoPlan:'AMA259', codigoSusc:'AGDA43AMA259001', tipo:'70/30 - Asegurada cuota 2, 5 o 9' }
   ];
   function initModeloDropdowns() {
     const opts = '<option value="">Elegí un modelo…</option>' +
