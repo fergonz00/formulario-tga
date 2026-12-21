@@ -765,6 +765,21 @@
     }
   }
 
+  // Línea de identidad del deudor: para empresa muestra CUIT y representante;
+  // para persona física, el DNI. Compatible con informes viejos (sin tipo_persona).
+  function identidadLinea(v) {
+    const esEmpresa = v && v.tipo_persona === 'juridica';
+    let s = '';
+    if (esEmpresa) {
+      if (v.deudor_cuit) s += ' · CUIT ' + escapeHtml(v.deudor_cuit);
+      if (v.representante) s += ' · Rep. ' + escapeHtml(v.representante);
+      if (v.deudor_dni) s += ' (DNI ' + escapeHtml(v.deudor_dni) + ')';
+    } else if (v && v.deudor_dni) {
+      s += ' · DNI ' + escapeHtml(v.deudor_dni);
+    }
+    return s;
+  }
+
   // Devuelve el HTML del detalle de un veredicto (reutilizado en el análisis y en el historial).
   function veredictoHtml(v) {
     if (!v || typeof v !== 'object') return '<div style="font-size:13px;color:#5A6B7F;">Sin detalle.</div>';
@@ -778,10 +793,12 @@
     const titulo = !aprobado ? '✗ RECHAZADA' : (conObs ? '⚠ APROBADA CON OBSERVACIONES' : '✓ APROBADA');
     let html = '<div style="background:' + bg + ';border-left:4px solid ' + color + ';border-radius:8px;padding:14px;margin-bottom:12px;">' +
       '<div style="font-size:18px;font-weight:800;color:' + color + ';">' + titulo + '</div>' +
-      (v.deudor_nombre ? '<div style="font-size:13px;font-weight:600;color:var(--vw-dark-blue);margin-top:4px;">' + escapeHtml(v.deudor_nombre) + (v.deudor_dni ? ' · DNI ' + escapeHtml(v.deudor_dni) : '') + '</div>' : '') +
+      (v.deudor_nombre ? '<div style="font-size:13px;font-weight:600;color:var(--vw-dark-blue);margin-top:4px;">' + escapeHtml(v.deudor_nombre) + identidadLinea(v) + '</div>' : '') +
       (v.resumen ? '<div style="font-size:13px;color:#334;margin-top:6px;">' + escapeHtml(v.resumen) + '</div>' : '') +
       '</div>';
-    const ec = v.estado_civil_detectado ? ('Estado civil: <strong>' + escapeHtml(v.estado_civil_detectado) + '</strong>') : '';
+    // Para empresa no mostramos estado civil (no aplica); sí para persona física.
+    const esEmpresa = v.tipo_persona === 'juridica';
+    const ec = (!esEmpresa && v.estado_civil_detectado && v.estado_civil_detectado !== 'no_aplica') ? ('Estado civil: <strong>' + escapeHtml(v.estado_civil_detectado) + '</strong>') : '';
     const fi = v.firmas ? (' · Firmas encontradas: <strong>' + (v.firmas.encontradas != null ? v.firmas.encontradas : '?') + '</strong> de <strong>' + (v.firmas.esperadas != null ? v.firmas.esperadas : '?') + '</strong> esperadas') : '';
     if (ec || fi) html += '<div style="font-size:12px;color:#5A6B7F;margin-bottom:10px;">' + ec + fi + '</div>';
     // Comparacion del importe de cuota: cuadro de VWFS contra el cuerpo de la prenda.
