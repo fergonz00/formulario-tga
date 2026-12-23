@@ -442,6 +442,7 @@ Deno.serve(async (req: Request) => {
       // atajos para que el frontend no tenga que navegar el objeto
       adulterado: autenticidad.nivel === "rojo",
       nivel_autenticidad: autenticidad.nivel,
+      es_dni_digital: !!parsed.es_dni_digital,
       modelo: claudePayload.model,
       analizado_at: new Date().toISOString(),
     };
