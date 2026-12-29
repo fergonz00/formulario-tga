@@ -408,7 +408,7 @@
       <div class="section-title"><div class="icon">👤</div> Datos del titular</div>
       <div class="field">
         <label>Nombre y apellido completo</label>
-        <input type="text" id="pf-nombre" placeholder="Ej: Juan Carlos Pérez" autocomplete="name">
+        <input type="text" id="pf-nombre" placeholder="Ej: Juan Carlos Pérez" autocomplete="name" oninput="if(typeof renderTitularidadLabels==='function')renderTitularidadLabels()">
       </div>
       <div class="row row-2">
         <div class="field">
@@ -2490,7 +2490,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       '<div class="conditional" id="pf-' + k + 'DataBlock">' +
         '<div style="height:12px"></div>' +
         '<div class="info-callout" style="background: rgba(0,135,60,0.06); border-left-color:#00873C; font-size:12px;">Los datos se precargaron desde el DNI. Editá si la IA leyó algo mal.</div>' +
-        '<div class="field"><label>Nombre y apellido</label><input type="text" id="' + p + 'nombre"></div>' +
+        '<div class="field"><label>Nombre y apellido</label><input type="text" id="' + p + 'nombre" oninput="renderTitularidadLabels()"></div>' +
         '<div class="row row-2">' +
           '<div class="field"><label>Tipo doc.</label><select id="' + p + 'tipoDoc"><option>DNI</option><option>LE</option><option>LC</option><option>Pasaporte</option></select></div>' +
           '<div class="field"><label>Nº documento</label><input type="text" id="' + p + 'nroDoc" inputmode="numeric"></div>' +
