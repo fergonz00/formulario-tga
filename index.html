@@ -341,13 +341,36 @@
         </div>
       </button>
 
-      <button class="selector-btn" onclick="startForm('juridica')">
+      <button class="selector-btn" onclick="mostrarAvisoDocsPJ()">
         <div class="sel-icon juridica">🏢</div>
         <div class="sel-text">
           <h3>Persona Jurídica</h3>
           <p>Empresas, sociedades, asociaciones</p>
         </div>
       </button>
+    </div>
+  </div>
+
+  <!-- ═══════ CARTEL PREVIO — Persona Jurídica ═══════ -->
+  <!-- Se muestra al elegir "Persona Jurídica" para que el que carga junte TODA la
+       documentación antes de empezar y no quede a mitad de camino. -->
+  <div id="pjDocsNotice" style="display:none; position:fixed; inset:0; z-index:200; background:rgba(0,30,80,0.55); padding:20px; overflow-y:auto;">
+    <div style="max-width:440px; margin:24px auto; background:#fff; border-radius:16px; padding:22px; box-shadow:0 12px 40px rgba(0,0,0,0.25);">
+      <div style="font-size:18px; font-weight:800; color:#001E50; display:flex; align-items:center; gap:8px;"><span>🏢</span> Antes de empezar — Persona Jurídica</div>
+      <p style="margin:12px 0; font-size:14px; color:#334;">Tené a mano <strong>toda esta documentación</strong> (foto o PDF) así la cargás de una y no te frena a mitad de camino:</p>
+      <ul style="margin:0 0 6px 0; padding-left:2px; list-style:none; font-size:14px; color:#223; line-height:1.9;">
+        <li>📄 Estatuto</li>
+        <li>📄 Poder amplio de administración y disposición</li>
+        <li>🪪 DNI del apoderado / firmante</li>
+        <li>🪪 DNI del Presidente <span style="color:#667; font-size:12px;">(si el firmante es el presidente, con uno alcanza)</span></li>
+        <li>📄 Acta de distribución de cargos vigente</li>
+        <li>📄 Modificaciones inscriptas <span style="color:#667; font-size:12px;">(opcional)</span></li>
+      </ul>
+      <p style="margin:10px 0 16px 0; font-size:13px; color:#556;">También vas a cargar los datos de la empresa y del firmante.</p>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="cerrarAvisoDocsPJ()">Volver</button>
+        <button class="btn btn-primary" style="flex:1.4;" onclick="cerrarAvisoDocsPJ(); startForm('juridica');">Tengo todo, continuar →</button>
+      </div>
     </div>
   </div>
 
@@ -760,8 +783,63 @@
     </div>
   </div>
 
-  <!-- PJ Step 4: Resumen -->
+  <!-- PJ Step 4: Documentación de la empresa -->
+  <!-- El DNI del apoderado/firmante NO se pide acá: ya se cargó y peritó en el
+       paso 1 (Foto del DNI). Acá van los documentos societarios. -->
   <div class="step" id="pj-step4">
+    <div class="section-card" id="pjDocsStepCard">
+      <div class="section-title"><div class="icon">📎</div> Documentación de la empresa</div>
+      <div class="info-callout">Subí cada documento como <strong>foto o PDF</strong>. Si tenés frente y dorso (ej. el DNI), podés mandar un PDF con las dos caras o una foto de cada una en archivos separados reemplazando el anterior.</div>
+
+      <div class="switch-field" style="margin-top:4px;">
+        <span class="switch-label">El firmante/apoderado es también el Presidente</span>
+        <label class="switch"><input type="checkbox" id="pj-firmanteEsPresidente" onchange="togglePresidenteDni()"><span class="slider"></span></label>
+      </div>
+      <div class="info-callout" id="pjPresidenteNota" style="display:none; background: rgba(0,135,60,0.06); border-left-color:#00873C; font-size:12px;">Listo: como el firmante es el Presidente, su DNI ya quedó cargado en el paso 1. No hace falta subirlo de nuevo.</div>
+
+      <div style="height:6px"></div>
+
+      <div class="upload-zone" id="pjDoc-estatuto-zone">
+        <div class="upload-icon">📄</div><div class="upload-text"><strong>Estatuto</strong></div>
+        <div class="upload-hint">Foto o PDF del estatuto social</div>
+        <input type="file" accept="image/*,application/pdf" id="pjDoc-estatuto-file" onchange="handlePjDocUpload(this,'estatuto','Estatuto')">
+      </div>
+      <div id="pjDoc-estatuto-status" style="margin-top:6px; font-size:13px; display:none;"></div>
+
+      <div class="upload-zone" id="pjDoc-poder-zone" style="margin-top:12px;">
+        <div class="upload-icon">📄</div><div class="upload-text"><strong>Poder amplio de administración y disposición</strong></div>
+        <div class="upload-hint">Foto o PDF</div>
+        <input type="file" accept="image/*,application/pdf" id="pjDoc-poder-file" onchange="handlePjDocUpload(this,'poder','Poder amplio de administración y disposición')">
+      </div>
+      <div id="pjDoc-poder-status" style="margin-top:6px; font-size:13px; display:none;"></div>
+
+      <div id="pjDoc-presidente-wrap">
+        <div class="upload-zone" id="pjDoc-presidente-zone" style="margin-top:12px;">
+          <div class="upload-icon">🪪</div><div class="upload-text"><strong>DNI del Presidente</strong></div>
+          <div class="upload-hint">Frente y dorso (foto de cada cara o un PDF)</div>
+          <input type="file" accept="image/*,application/pdf" id="pjDoc-presidente-file" onchange="handlePjDocUpload(this,'presidente','DNI del Presidente')">
+        </div>
+        <div id="pjDoc-presidente-status" style="margin-top:6px; font-size:13px; display:none;"></div>
+      </div>
+
+      <div class="upload-zone" id="pjDoc-acta-zone" style="margin-top:12px;">
+        <div class="upload-icon">📄</div><div class="upload-text"><strong>Acta de distribución de cargos vigente</strong></div>
+        <div class="upload-hint">Foto o PDF</div>
+        <input type="file" accept="image/*,application/pdf" id="pjDoc-acta-file" onchange="handlePjDocUpload(this,'acta','Acta de distribución de cargos vigente')">
+      </div>
+      <div id="pjDoc-acta-status" style="margin-top:6px; font-size:13px; display:none;"></div>
+
+      <div class="upload-zone" id="pjDoc-modificaciones-zone" style="margin-top:12px;">
+        <div class="upload-icon">📄</div><div class="upload-text"><strong>Modificaciones inscriptas</strong> <span class="optional">(opcional)</span></div>
+        <div class="upload-hint">Foto o PDF — solo si hubo modificaciones</div>
+        <input type="file" accept="image/*,application/pdf" id="pjDoc-modificaciones-file" onchange="handlePjDocUpload(this,'modificaciones','Modificaciones inscriptas')">
+      </div>
+      <div id="pjDoc-modificaciones-status" style="margin-top:6px; font-size:13px; display:none;"></div>
+    </div>
+  </div>
+
+  <!-- PJ Step 5: Resumen -->
+  <div class="step" id="pj-step5">
     <div class="section-card">
       <div class="section-title"><div class="icon">✅</div> Revisá los datos</div>
       <div class="info-callout">Verificá que todo esté correcto antes de generar el PDF.</div>
@@ -1236,7 +1314,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // ventas/administración desde el panel — el cliente NO lo elige.
   const stepConfig = {
     fisica: { prefix: 'pf', steps: 6, labels: ['Foto del DNI','Datos del titular','Domicilios','Titulares','Operación','Resumen'] },
-    juridica: { prefix: 'pj', steps: 5, labels: ['Foto del DNI','Datos de la empresa','Datos del firmante','Operación','Resumen'] }
+    juridica: { prefix: 'pj', steps: 6, labels: ['Foto del DNI','Datos de la empresa','Datos del firmante','Operación','Documentación','Resumen'] }
   };
 
   // ═══════ STATE para analisis IA del DNI ═══════
@@ -1246,6 +1324,83 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
   // Constancia de ARCA (Persona Física Resp. Inscripto / Monotributista): analizar-constancia.
   let pfConstanciaState = null;
+
+  // Documentación societaria (Persona Jurídica). Cada doc sube a storage al elegirlo
+  // y guarda su URL acá. El DNI del apoderado/firmante NO va acá: ya se peritó en el
+  // paso 1. Las claves terminan en "URL" al guardar para que el panel las liste.
+  const pjDocs = {}; // { estatuto:{url,name,type}, poder, presidente, acta, modificaciones }
+  const PJ_DOC_LABEL = {
+    estatuto: 'Estatuto',
+    poder: 'Poder amplio de administración y disposición',
+    presidente: 'DNI del Presidente',
+    acta: 'Acta de distribución de cargos vigente',
+    modificaciones: 'Modificaciones inscriptas'
+  };
+
+  function mostrarAvisoDocsPJ() { document.getElementById('pjDocsNotice').style.display = ''; }
+  function cerrarAvisoDocsPJ() { document.getElementById('pjDocsNotice').style.display = 'none'; }
+
+  // El firmante ya es el presidente → su DNI quedó cargado en el paso 1: ocultamos
+  // (y vaciamos) la subida del DNI del presidente.
+  function togglePresidenteDni() {
+    const esPres = document.getElementById('pj-firmanteEsPresidente');
+    const on = !!(esPres && esPres.checked);
+    const wrap = document.getElementById('pjDoc-presidente-wrap');
+    const nota = document.getElementById('pjPresidenteNota');
+    if (wrap) wrap.style.display = on ? 'none' : '';
+    if (nota) nota.style.display = on ? '' : 'none';
+    if (on) {
+      delete pjDocs.presidente;
+      const f = document.getElementById('pjDoc-presidente-file'); if (f) f.value = '';
+      const s = document.getElementById('pjDoc-presidente-status'); if (s) { s.style.display = 'none'; s.innerHTML = ''; }
+      const z = document.getElementById('pjDoc-presidente-zone'); if (z) z.classList.remove('has-file');
+    }
+  }
+
+  function setPjDocStatus(key, html, color) {
+    const s = document.getElementById('pjDoc-' + key + '-status');
+    if (!s) return;
+    s.style.display = ''; s.innerHTML = html; s.style.color = color || '#556';
+  }
+
+  async function handlePjDocUpload(input, key, label) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    setPjDocStatus(key, '<span class="spinner"></span> Subiendo ' + label + '…', '#0040C1');
+    try {
+      const bytes = await new Promise(function (ok, bad) {
+        const fr = new FileReader();
+        fr.onload = function () { ok(new Uint8Array(fr.result)); };
+        fr.onerror = function () { bad(new Error('no se pudo leer el archivo')); };
+        fr.readAsArrayBuffer(file);
+      });
+      const mime = file.type || (/\.pdf$/i.test(file.name) ? 'application/pdf' : 'image/jpeg');
+      const extn = mime.indexOf('pdf') >= 0 ? 'pdf' : (mime.indexOf('png') >= 0 ? 'png' : 'jpg');
+      const safe = (g('pj-razonSocial') || 'empresa').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 40) || 'empresa';
+      const path = 'docs-pj/' + key.toUpperCase() + '_' + safe + '_' + Date.now() + '.' + extn;
+      await subirArchivo('/storage/v1/object/formularios-f01/' + path, bytes, mime);
+      const url = SUPABASE_URL + '/storage/v1/object/public/formularios-f01/' + path;
+      pjDocs[key] = { url: url, name: file.name, type: mime };
+      setPjDocStatus(key, '✓ ' + label + ' cargado (' + extn.toUpperCase() + ')', '#00873C');
+      const z = document.getElementById('pjDoc-' + key + '-zone'); if (z) z.classList.add('has-file');
+    } catch (e) {
+      delete pjDocs[key];
+      const z = document.getElementById('pjDoc-' + key + '-zone'); if (z) z.classList.remove('has-file');
+      setPjDocStatus(key, '✗ No se pudo subir: ' + ((e && e.message) || e) + '. Probá de nuevo.', '#E4002B');
+    }
+  }
+
+  function limpiarPjDocs() {
+    Object.keys(pjDocs).forEach(k => delete pjDocs[k]);
+    ['estatuto','poder','presidente','acta','modificaciones'].forEach(function (k) {
+      const f = document.getElementById('pjDoc-' + k + '-file'); if (f) f.value = '';
+      const s = document.getElementById('pjDoc-' + k + '-status'); if (s) { s.style.display = 'none'; s.innerHTML = ''; }
+      const z = document.getElementById('pjDoc-' + k + '-zone'); if (z) z.classList.remove('has-file');
+    });
+    const esPres = document.getElementById('pj-firmanteEsPresidente'); if (esPres) esPres.checked = false;
+    const wrap = document.getElementById('pjDoc-presidente-wrap'); if (wrap) wrap.style.display = '';
+    const nota = document.getElementById('pjPresidenteNota'); if (nota) nota.style.display = 'none';
+  }
   let dniFrenteUrlUploaded = '';
   let dniDorsoUrlUploaded = '';
   // Sin mínimo de resolución: aunque sea baja, si el DNI es legible la IA decide.
@@ -1403,6 +1558,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     document.querySelectorAll('.conditional').forEach(el => el.classList.remove('show'));
     // Volver a 1 titular (reaplica la selección del botón y rearma el reparto en 100%).
     if (typeof setCantTitulares === 'function') setCantTitulares(1);
+    // Limpiar la documentación societaria (PJ).
+    if (typeof limpiarPjDocs === 'function') limpiarPjDocs();
 
     // Hide everything, show selector
     document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
@@ -1522,6 +1679,22 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
               const s = document.getElementById('pfConstanciaStatus'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'center' });
               return;
             }
+          }
+        }
+        // pj-step4 (documentación): estatuto, poder, acta y DNI del presidente son
+        // obligatorios. Las modificaciones inscriptas son opcionales. El DNI del
+        // presidente se omite si el firmante ya es el presidente (su DNI ya está).
+        if (stepEl.id === 'pj-step4') {
+          const faltan = [];
+          if (!pjDocs.estatuto) faltan.push('Estatuto');
+          if (!pjDocs.poder) faltan.push('Poder amplio de administración y disposición');
+          const esPres = document.getElementById('pj-firmanteEsPresidente');
+          if (!(esPres && esPres.checked) && !pjDocs.presidente) faltan.push('DNI del Presidente');
+          if (!pjDocs.acta) faltan.push('Acta de distribución de cargos vigente');
+          if (faltan.length) {
+            alert('Antes de avanzar subí estos documentos:\n\n• ' + faltan.join('\n• ') + '\n\n(Las “Modificaciones inscriptas” son opcionales.)');
+            const d = document.getElementById('pjDocsStepCard'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
           }
         }
       }
@@ -2747,6 +2920,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   }
 
   function getPJData() {
+    const esPres = document.getElementById('pj-firmanteEsPresidente');
+    const docs = [
+      ['Estatuto', pjDocs.estatuto ? '✓ Cargado' : ''],
+      ['Poder amplio adm. y disp.', pjDocs.poder ? '✓ Cargado' : ''],
+      ['DNI del Presidente', (esPres && esPres.checked) ? 'El firmante es el presidente (DNI del paso 1)' : (pjDocs.presidente ? '✓ Cargado' : '')],
+      ['Acta de distribución de cargos', pjDocs.acta ? '✓ Cargado' : ''],
+      ['Modificaciones inscriptas', pjDocs.modificaciones ? '✓ Cargado' : '']
+    ];
     return [
       ['Razón social', g('pj-razonSocial')], ['CUIT', g('pj-cuit')], ['Actividad', g('pj-actividad')],
       ['Celular', g('pj-celular')], ['E-mail', g('pj-email')],
@@ -2764,7 +2945,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       ['Localidad', g('pj-firmLocalidad')], ['Provincia', g('pj-firmProvincia')], ['CP', g('pj-firmCP')],
       ['— OPERACIÓN —',''],
       ['Cond. IVA', toggleValues['pj-iva']||''], ['Uso unidad', toggleValues['pj-uso']||''],
-    ];
+      ['— DOCUMENTACIÓN —',''],
+    ].concat(docs);
   }
 
   // ═══════ PDF GENERATION ═══════
@@ -3192,6 +3374,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         if (per.frenteUrl) datosObj['DNI Titular ' + n + ' Frente URL'] = per.frenteUrl;
         if (per.dorsoUrl)  datosObj['DNI Titular ' + n + ' Dorso URL']  = per.dorsoUrl;
         if (per.analisis)  datosObj['DNI Titular ' + n + ' análisis IA'] = JSON.stringify(per.analisis);
+      }
+
+      // Documentación societaria (Persona Jurídica): una URL por documento subido.
+      // El panel lista como adjuntos cualquier clave que termine en " URL".
+      if (formType === 'juridica') {
+        if (pjDocs.estatuto)       datosObj['Estatuto URL'] = pjDocs.estatuto.url;
+        if (pjDocs.poder)          datosObj['Poder amplio adm. y disp. URL'] = pjDocs.poder.url;
+        if (pjDocs.presidente)     datosObj['DNI Presidente URL'] = pjDocs.presidente.url;
+        if (pjDocs.acta)           datosObj['Acta distribución de cargos URL'] = pjDocs.acta.url;
+        if (pjDocs.modificaciones) datosObj['Modificaciones inscriptas URL'] = pjDocs.modificaciones.url;
       }
 
       // Constancia de ARCA verificada (Resp. Inscripto / Monotributista): URL + condición detectada.
