@@ -512,7 +512,6 @@
           ⚠ Primero subí y analizá el DNI del cónyuge. Los datos se completan automáticamente después.
         </div>
       </div>
-      <div class="field"><label>Porcentaje de titularidad</label><input type="text" id="pf-porcTit" value="100%"></div>
     </div>
     <div class="section-card">
       <div class="section-title"><div class="icon">📸</div> Foto de DNI (frente y dorso)</div>
@@ -573,96 +572,29 @@
   <!-- PF Step 3: 2do Titular (was step 4) -->
   <div class="step" id="pf-step3">
     <div class="section-card">
-      <div class="section-title"><div class="icon">👥</div> Segundo titular</div>
-      <div class="info-callout">Solo si la unidad tendrá dos titulares. Si no, avanzá.</div>
-      <div class="switch-field">
-        <span class="switch-label">¿Dos titulares?</span>
-        <label class="switch"><input type="checkbox" id="pf-tiene2do" onchange="document.getElementById('pf-t2fields').classList.toggle('show',this.checked)"><span class="slider"></span></label>
-      </div>
-      <div class="conditional" id="pf-t2fields">
-        <div style="height:12px"></div>
-
-        <!-- Mismo criterio que el titular y el conyuge: primero el DNI, la IA
-             lo valida y recien ahi se habilitan (y se precargan) los datos. -->
-        <div class="info-callout" style="background: rgba(0,64,193,0.06); border-left-color: #0040C1; font-size:13px;">
-          <strong>Primero el DNI del 2º titular.</strong> Subí frente y dorso y analizalo. De ahí sacamos sus datos automáticamente.
-        </div>
-        <div class="upload-zone" id="t2UploadFrenteZone">
-          <div class="upload-icon">📇</div>
-          <div class="upload-text">2º titular — <strong>Frente</strong></div>
-          <div class="upload-hint">Apoyalo sobre fondo blanco — los 4 bordes visibles</div>
-          <input type="file" accept="image/*" id="t2DniFrenteFile" onchange="peritajesDni.t2.handleUpload('frente', this)">
-        </div>
-        <div class="upload-preview" id="t2UploadFrentePreview"></div>
-        <div class="upload-zone" id="t2UploadDorsoZone" style="margin-top: 10px;">
-          <div class="upload-icon">📇</div>
-          <div class="upload-text">2º titular — <strong>Dorso</strong></div>
-          <div class="upload-hint">Apoyalo sobre fondo blanco — los 4 bordes visibles</div>
-          <input type="file" accept="image/*" id="t2DniDorsoFile" onchange="peritajesDni.t2.handleUpload('dorso', this)">
-        </div>
-        <div class="upload-preview" id="t2UploadDorsoPreview"></div>
-        <div id="t2DniError" class="info-callout err" style="display:none; margin-top: 10px;"></div>
-        <div id="t2BtnAnalyzeHint" style="display:none; margin-top: 10px; font-size: 13px; text-align: center; color: #0040C1; font-weight: 600;">
-          👇 Apretá acá para validar el DNI del 2º titular
-        </div>
-        <button type="button" class="btn btn-primary btn-block" id="t2BtnAnalyzeDni" style="margin-top: 6px; display:none;" onclick="peritajesDni.t2.analyze()">
-          Analizar DNI del 2º titular
-        </button>
-        <div id="t2DniAnalyzingState" style="display:none; padding:10px; background:#F2F5F8; border-radius:8px; margin-top:10px; font-size:13px;">
-          <span class="spinner"></span> Analizando DNI del 2º titular…
-        </div>
-        <div id="t2DniAnalysisResult" style="display:none; margin-top: 10px;"></div>
-
-        <!-- Los datos del 2º titular quedan ocultos hasta que la IA valide el DNI. -->
-        <div class="conditional" id="pf-t2DataBlock">
-          <div style="height:12px"></div>
-          <div class="info-callout" style="background: rgba(0,135,60,0.06); border-left-color: #00873C; font-size: 12px;">
-            Los datos se precargaron desde el DNI. Editá si la IA leyó algo mal.
-          </div>
-          <div class="field"><label>Nombre y apellido</label><input type="text" id="pf-t2nombre"></div>
-          <div class="row row-2">
-            <div class="field"><label>Tipo doc.</label><select id="pf-t2tipoDoc"><option>DNI</option><option>LE</option><option>LC</option><option>Pasaporte</option></select></div>
-            <div class="field"><label>Nº documento</label><input type="text" id="pf-t2nroDoc" inputmode="numeric"></div>
-          </div>
-          <div class="row row-2">
-            <div class="field"><label>CUIL</label><input type="text" id="pf-t2cuil" inputmode="numeric"></div>
-            <div class="field"><label>Sexo</label><select id="pf-t2sexo"><option value="">Seleccionar</option><option>Masculino</option><option>Femenino</option><option>X</option></select></div>
-          </div>
-          <div class="row row-2">
-            <div class="field"><label>Nacionalidad</label><input type="text" id="pf-t2nacionalidad" value="Argentina"></div>
-            <div class="field"><label>Autoridad <span class="optional">(opt)</span></label><input type="text" id="pf-t2autoridad"></div>
-          </div>
-          <div class="field"><label>Celular</label><input type="tel" id="pf-t2celular"></div>
-          <div class="field"><label>E-mail</label><input type="email" id="pf-t2email"></div>
-          <div class="row row-2">
-            <div class="field"><label>Fecha nac.</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" class="date-ar" id="pf-t2fechaNac"></div>
-            <div class="field"><label>Lugar nac.</label><input type="text" id="pf-t2lugarNac"></div>
-          </div>
-          <div class="row row-2">
-            <div class="field"><label>Estado civil</label><select id="pf-t2estadoCivil"><option value="">Seleccionar</option><option>Soltero/a</option><option>Casado/a</option><option>Divorciado/a</option><option>Viudo/a</option><option>Unión convivencial</option></select></div>
-            <div class="field"><label>Ocupación</label><input type="text" id="pf-t2ocupacion"></div>
-          </div>
-          <div class="field"><label>Profesión / Actividad</label><input type="text" id="pf-t2profesion" placeholder="Ej: Comerciante, Abogada, Empleada..."></div>
-          <div class="field"><label>% Titularidad</label><input type="text" id="pf-t2porcTit" placeholder="50%"></div>
-          <div class="divider"></div>
-          <div class="section-title"><div class="icon">🏠</div> Domicilio 2º titular (DNI)</div>
-          <div class="field"><label>Calle</label><input type="text" id="pf-t2calle"></div>
-          <div class="row row-3">
-            <div class="field"><label>Nro</label><input type="text" id="pf-t2nro" inputmode="numeric"></div>
-            <div class="field"><label>Piso <span class="optional">(opt)</span></label><input type="text" id="pf-t2piso"></div>
-            <div class="field"><label>Dpto <span class="optional">(opt)</span></label><input type="text" id="pf-t2dpto"></div>
-          </div>
-          <div class="row row-2">
-            <div class="field"><label>Localidad</label><input type="text" id="pf-t2localidad"></div>
-            <div class="field"><label>Provincia</label><select id="pf-t2provincia"><option value="">Seleccionar</option><option>CABA</option><option>Buenos Aires</option><option>Catamarca</option><option>Chaco</option><option>Chubut</option><option>Córdoba</option><option>Corrientes</option><option>Entre Ríos</option><option>Formosa</option><option>Jujuy</option><option>La Pampa</option><option>La Rioja</option><option>Mendoza</option><option>Misiones</option><option>Neuquén</option><option>Río Negro</option><option>Salta</option><option>San Juan</option><option>San Luis</option><option>Santa Cruz</option><option>Santa Fe</option><option>Sgo. del Estero</option><option>Tierra del Fuego</option><option>Tucumán</option></select></div>
-          </div>
-          <div class="field"><label>Código postal</label><input type="text" id="pf-t2cp" inputmode="numeric"></div>
-        </div>
-
-        <div id="pf-t2LockMsg" class="info-callout" style="margin-top: 10px; background: rgba(255,140,0,0.08); border-left-color: #FF8C00; font-size: 12px;">
-          ⚠ Primero subí y analizá el DNI del 2º titular. Los datos se completan automáticamente después.
+      <div class="section-title"><div class="icon">👥</div> Titulares del vehículo</div>
+      <div class="info-callout">¿Cuántos titulares va a tener la unidad? Se pueden cargar hasta 5. De cada titular adicional subís el DNI, se valida con la IA y se cargan sus datos.</div>
+      <div class="field">
+        <label>Cantidad de titulares</label>
+        <div class="toggle-group" id="pf-cantTitGroup">
+          <button type="button" class="toggle-btn" onclick="setCantTitulares(1)">1</button>
+          <button type="button" class="toggle-btn" onclick="setCantTitulares(2)">2</button>
+          <button type="button" class="toggle-btn" onclick="setCantTitulares(3)">3</button>
+          <button type="button" class="toggle-btn" onclick="setCantTitulares(4)">4</button>
+          <button type="button" class="toggle-btn" onclick="setCantTitulares(5)">5</button>
         </div>
       </div>
+    </div>
+
+    <!-- Bloques de titulares 2..5 (DNI + datos). Los genera initTitulares() en JS. -->
+    <div id="pf-titContainer"></div>
+
+    <!-- Reparto de titularidad: el que carga pone el % de cada titular; la suma debe dar 100%. -->
+    <div class="section-card" id="pf-titularidadCard">
+      <div class="section-title"><div class="icon">📊</div> Reparto de titularidad</div>
+      <div class="info-callout" style="font-size:12px;">Cargá el porcentaje que le toca a cada titular. La suma de todos tiene que dar exactamente <strong>100%</strong>.</div>
+      <div id="pf-titularidadRows"></div>
+      <div id="pf-titularidadTotal" style="margin-top:12px; font-weight:800; font-size:15px; text-align:center; padding:10px; border-radius:10px;"></div>
     </div>
   </div>
 
@@ -693,16 +625,6 @@
           <button type="button" class="toggle-btn" data-field="pf-uso" data-value="Taxi">Taxi</button>
           <button type="button" class="toggle-btn" data-field="pf-uso" data-value="Remis">Remis</button>
         </div>
-      </div>
-    </div>
-    <div class="section-card">
-      <div class="section-title"><div class="icon">🪪</div> Cédulas</div>
-      <div class="switch-field">
-        <span class="switch-label">¿Cédula verde adicional?</span>
-        <label class="switch"><input type="checkbox" id="pf-cedVerde" onchange="document.getElementById('pf-cedVerdeCant').classList.toggle('show',this.checked)"><span class="slider"></span></label>
-      </div>
-      <div class="conditional" id="pf-cedVerdeCant">
-        <div class="field" style="margin-top:10px"><label>Cantidad</label><input type="number" id="pf-cantVerdes" value="1" min="1" max="5" inputmode="numeric"></div>
       </div>
     </div>
   </div>
@@ -816,7 +738,7 @@
     </div>
   </div>
 
-  <!-- PJ Step 3: Operación + cédulas -->
+  <!-- PJ Step 3: Operación -->
   <div class="step" id="pj-step3">
     <div class="section-card">
       <div class="section-title"><div class="icon">📋</div> Datos de la operación</div>
@@ -835,7 +757,6 @@
           <button type="button" class="toggle-btn" data-field="pj-uso" data-value="Remis">Remis</button>
         </div>
       </div>
-    </div>
     </div>
   </div>
 
@@ -1314,8 +1235,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   // Paso 1 (común) = Foto del DNI, luego los pasos por tipo. El vendedor lo asigna
   // ventas/administración desde el panel — el cliente NO lo elige.
   const stepConfig = {
-    fisica: { prefix: 'pf', steps: 6, labels: ['Foto del DNI','Datos del titular','Domicilios','2º Titular','Operación y cédulas','Resumen'] },
-    juridica: { prefix: 'pj', steps: 5, labels: ['Foto del DNI','Datos de la empresa','Datos del firmante','Operación y cédulas','Resumen'] }
+    fisica: { prefix: 'pf', steps: 6, labels: ['Foto del DNI','Datos del titular','Domicilios','Titulares','Operación','Resumen'] },
+    juridica: { prefix: 'pj', steps: 5, labels: ['Foto del DNI','Datos de la empresa','Datos del firmante','Operación','Resumen'] }
   };
 
   // ═══════ STATE para analisis IA del DNI ═══════
@@ -1480,6 +1401,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     document.querySelectorAll('.upload-preview').forEach(el => el.style.display = 'none');
     document.querySelectorAll('input[type="checkbox"]').forEach(el => { el.checked = false; });
     document.querySelectorAll('.conditional').forEach(el => el.classList.remove('show'));
+    // Volver a 1 titular (reaplica la selección del botón y rearma el reparto en 100%).
+    if (typeof setCantTitulares === 'function') setCantTitulares(1);
 
     // Hide everything, show selector
     document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
@@ -1553,13 +1476,25 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
             if (resultEl) resultEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
           }
-          // Si la unidad va a tener 2º titular, su DNI tambien tiene que estar peritado.
-          const tiene2do = document.getElementById('pf-tiene2do');
-          if (tiene2do && tiene2do.checked && !t2Dni.ok) {
-            alert('Primero subí y analizá el DNI del 2º titular antes de avanzar.');
-            const t2El = document.getElementById('t2DniAnalysisResult') || document.getElementById('pf-t2LockMsg');
-            if (t2El) t2El.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            return;
+          // En el paso de titulares: cada titular adicional activo tiene que tener
+          // el DNI peritado OK, y la suma de los % de titularidad tiene que dar 100.
+          if (stepEl.id === 'pf-step3') {
+            for (let n = 2; n <= cantTitulares; n++) {
+              const per = peritajesDni['t' + n];
+              if (!per || !per.ok) {
+                alert('Primero subí y analizá el DNI del titular ' + n + ' antes de avanzar.');
+                const elR = document.getElementById('t' + n + 'DniAnalysisResult') || document.getElementById('pf-t' + n + 'LockMsg');
+                if (elR) elR.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+              }
+            }
+            const rep = recalcTitularidad();
+            if (!rep.ok) {
+              alert('El reparto de titularidad tiene que sumar 100%.\n\nAhora suma ' + (Math.round(rep.total * 100) / 100).toString().replace('.', ',') + '%. Corregí los porcentajes antes de avanzar.');
+              const totEl = document.getElementById('pf-titularidadCard');
+              if (totEl) totEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              return;
+            }
           }
         }
         const missing = findMissingFields(stepEl);
@@ -2510,35 +2445,191 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     prefill: ext => prefillPersonaDesdeDni(ext, { nombre: 'pf-conyugeNombre', cuil: 'pf-conyugeCuil' })
   });
 
-  const t2Dni = crearPeritajeDni({
-    key: 't2',
-    quien: 'del 2º titular',
-    origen: 'f01-2do-titular',
-    dataBlockId: 'pf-t2DataBlock',
-    lockMsgId: 'pf-t2LockMsg',
-    prefill: ext => prefillPersonaDesdeDni(ext, {
-      nombre: 'pf-t2nombre', nroDoc: 'pf-t2nroDoc', cuil: 'pf-t2cuil', sexo: 'pf-t2sexo',
-      fechaNac: 'pf-t2fechaNac', nacionalidad: 'pf-t2nacionalidad',
-      calle: 'pf-t2calle', nro: 'pf-t2nro',
-      localidad: 'pf-t2localidad', provincia: 'pf-t2provincia', cp: 'pf-t2cp'
-    })
-  });
+  // ═══════ Titulares adicionales (hasta 5) — F01 persona física ═══════
+  // Reemplaza al viejo "2º titular". La unidad puede tener de 1 a 5 titulares.
+  // De cada titular adicional se sube el DNI, lo valida la IA (mismo flujo del viejo
+  // 2º titular) y se cargan sus datos. El % de cada uno lo pone el que carga, y la
+  // suma tiene que dar 100% (si no, no se puede avanzar). Los ids del titular N son:
+  //   datos: pf-tNnombre, pf-tNcuil, ...   peritaje/clave: tN (tNUploadFrenteZone...)
+  //   % titularidad: pf-porcTit (titular 1) / pf-tNporcTit (titular 2..5)
+  const MAX_TITULARES = 5;
+  let cantTitulares = 1;
 
-  // Cédulas
-  function toggleCedulaAzul(prefix) {
-    const has = document.getElementById(prefix + '-cedAzul').checked;
-    document.getElementById(prefix + '-cedAzulSection').classList.toggle('show', has);
-    if (has) updateAutorizados(prefix);
+  function provinciaOptionsHTML() {
+    return '<option value="">Seleccionar</option>' +
+      ['CABA','Buenos Aires','Catamarca','Chaco','Chubut','Córdoba','Corrientes','Entre Ríos','Formosa','Jujuy','La Pampa','La Rioja','Mendoza','Misiones','Neuquén','Río Negro','Salta','San Juan','San Luis','Santa Cruz','Santa Fe','Sgo. del Estero','Tierra del Fuego','Tucumán']
+        .map(p => '<option>' + p + '</option>').join('');
   }
 
-  function updateAutorizados(prefix) {
-    const cant = parseInt(document.getElementById(prefix + '-cantAzules').value) || 1;
-    const list = document.getElementById(prefix + '-autorizadosList');
-    list.innerHTML = '';
-    for (let i = 0; i < cant; i++) {
-      list.innerHTML += '<div class="persona-autorizada"><div class="field" style="margin-bottom:8px"><label>Persona autorizada '+(i+1)+'</label><input type="text" id="'+prefix+'-aut'+i+'nombre" placeholder="Nombre completo"></div><div class="field" style="margin-bottom:0"><label>Nº de DNI</label><input type="text" id="'+prefix+'-aut'+i+'dni" placeholder="12345678" inputmode="numeric"></div></div>';
+  function titularBlockHTML(n) {
+    const k = 't' + n;      // clave del peritaje (t2..t5)
+    const p = 'pf-t' + n;   // prefijo de los campos de datos
+    return '' +
+    '<div class="section-card conditional" id="pf-' + k + 'fields">' +
+      '<div class="section-title"><div class="icon">👤</div> Titular ' + n + '</div>' +
+      '<div class="info-callout" style="background: rgba(0,64,193,0.06); border-left-color:#0040C1; font-size:13px;">' +
+        '<strong>Primero el DNI del titular ' + n + '.</strong> Subí frente y dorso y analizalo. De ahí sacamos sus datos automáticamente.' +
+      '</div>' +
+      '<div class="upload-zone" id="' + k + 'UploadFrenteZone">' +
+        '<div class="upload-icon">📇</div><div class="upload-text">Titular ' + n + ' — <strong>Frente</strong></div>' +
+        '<div class="upload-hint">Apoyalo sobre fondo blanco — los 4 bordes visibles</div>' +
+        '<input type="file" accept="image/*" id="' + k + 'DniFrenteFile" onchange="peritajesDni.' + k + '.handleUpload(\'frente\', this)">' +
+      '</div>' +
+      '<div class="upload-preview" id="' + k + 'UploadFrentePreview"></div>' +
+      '<div class="upload-zone" id="' + k + 'UploadDorsoZone" style="margin-top:10px;">' +
+        '<div class="upload-icon">📇</div><div class="upload-text">Titular ' + n + ' — <strong>Dorso</strong></div>' +
+        '<div class="upload-hint">Apoyalo sobre fondo blanco — los 4 bordes visibles</div>' +
+        '<input type="file" accept="image/*" id="' + k + 'DniDorsoFile" onchange="peritajesDni.' + k + '.handleUpload(\'dorso\', this)">' +
+      '</div>' +
+      '<div class="upload-preview" id="' + k + 'UploadDorsoPreview"></div>' +
+      '<div id="' + k + 'DniError" class="info-callout err" style="display:none; margin-top:10px;"></div>' +
+      '<div id="' + k + 'BtnAnalyzeHint" style="display:none; margin-top:10px; font-size:13px; text-align:center; color:#0040C1; font-weight:600;">👇 Apretá acá para validar el DNI del titular ' + n + '</div>' +
+      '<button type="button" class="btn btn-primary btn-block" id="' + k + 'BtnAnalyzeDni" style="margin-top:6px; display:none;" onclick="peritajesDni.' + k + '.analyze()">Analizar DNI del titular ' + n + '</button>' +
+      '<div id="' + k + 'DniAnalyzingState" style="display:none; padding:10px; background:#F2F5F8; border-radius:8px; margin-top:10px; font-size:13px;"><span class="spinner"></span> Analizando DNI del titular ' + n + '…</div>' +
+      '<div id="' + k + 'DniAnalysisResult" style="display:none; margin-top:10px;"></div>' +
+      '<div class="conditional" id="pf-' + k + 'DataBlock">' +
+        '<div style="height:12px"></div>' +
+        '<div class="info-callout" style="background: rgba(0,135,60,0.06); border-left-color:#00873C; font-size:12px;">Los datos se precargaron desde el DNI. Editá si la IA leyó algo mal.</div>' +
+        '<div class="field"><label>Nombre y apellido</label><input type="text" id="' + p + 'nombre"></div>' +
+        '<div class="row row-2">' +
+          '<div class="field"><label>Tipo doc.</label><select id="' + p + 'tipoDoc"><option>DNI</option><option>LE</option><option>LC</option><option>Pasaporte</option></select></div>' +
+          '<div class="field"><label>Nº documento</label><input type="text" id="' + p + 'nroDoc" inputmode="numeric"></div>' +
+        '</div>' +
+        '<div class="row row-2">' +
+          '<div class="field"><label>CUIL</label><input type="text" id="' + p + 'cuil" inputmode="numeric"></div>' +
+          '<div class="field"><label>Sexo</label><select id="' + p + 'sexo"><option value="">Seleccionar</option><option>Masculino</option><option>Femenino</option><option>X</option></select></div>' +
+        '</div>' +
+        '<div class="row row-2">' +
+          '<div class="field"><label>Nacionalidad</label><input type="text" id="' + p + 'nacionalidad" value="Argentina"></div>' +
+          '<div class="field"><label>Autoridad <span class="optional">(opt)</span></label><input type="text" id="' + p + 'autoridad"></div>' +
+        '</div>' +
+        '<div class="field"><label>Celular</label><input type="tel" id="' + p + 'celular"></div>' +
+        '<div class="field"><label>E-mail</label><input type="email" id="' + p + 'email"></div>' +
+        '<div class="row row-2">' +
+          '<div class="field"><label>Fecha nac.</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" class="date-ar" id="' + p + 'fechaNac"></div>' +
+          '<div class="field"><label>Lugar nac.</label><input type="text" id="' + p + 'lugarNac"></div>' +
+        '</div>' +
+        '<div class="row row-2">' +
+          '<div class="field"><label>Estado civil</label><select id="' + p + 'estadoCivil"><option value="">Seleccionar</option><option>Soltero/a</option><option>Casado/a</option><option>Divorciado/a</option><option>Viudo/a</option><option>Unión convivencial</option></select></div>' +
+          '<div class="field"><label>Ocupación</label><input type="text" id="' + p + 'ocupacion"></div>' +
+        '</div>' +
+        '<div class="field"><label>Profesión / Actividad</label><input type="text" id="' + p + 'profesion" placeholder="Ej: Comerciante, Abogada, Empleada..."></div>' +
+        '<div class="divider"></div>' +
+        '<div class="section-title"><div class="icon">🏠</div> Domicilio titular ' + n + ' (DNI)</div>' +
+        '<div class="field"><label>Calle</label><input type="text" id="' + p + 'calle"></div>' +
+        '<div class="row row-3">' +
+          '<div class="field"><label>Nro</label><input type="text" id="' + p + 'nro" inputmode="numeric"></div>' +
+          '<div class="field"><label>Piso <span class="optional">(opt)</span></label><input type="text" id="' + p + 'piso"></div>' +
+          '<div class="field"><label>Dpto <span class="optional">(opt)</span></label><input type="text" id="' + p + 'dpto"></div>' +
+        '</div>' +
+        '<div class="row row-2">' +
+          '<div class="field"><label>Localidad</label><input type="text" id="' + p + 'localidad"></div>' +
+          '<div class="field"><label>Provincia</label><select id="' + p + 'provincia">' + provinciaOptionsHTML() + '</select></div>' +
+        '</div>' +
+        '<div class="field"><label>Código postal</label><input type="text" id="' + p + 'cp" inputmode="numeric"></div>' +
+      '</div>' +
+      '<div id="pf-' + k + 'LockMsg" class="info-callout" style="margin-top:10px; background: rgba(255,140,0,0.08); border-left-color:#FF8C00; font-size:12px;">⚠ Primero subí y analizá el DNI del titular ' + n + '. Los datos se completan automáticamente después.</div>' +
+    '</div>';
+  }
+
+  function porcTitId(n) { return n === 1 ? 'pf-porcTit' : 'pf-t' + n + 'porcTit'; }
+
+  function buildTitularidadPanel() {
+    const rows = document.getElementById('pf-titularidadRows');
+    if (!rows) return;
+    let html = '';
+    for (let n = 1; n <= MAX_TITULARES; n++) {
+      html += '<div id="pf-titRow' + n + '" style="display:' + (n === 1 ? 'flex' : 'none') + '; align-items:center; gap:10px; padding:8px 0;' + (n > 1 ? ' border-top:1px solid var(--vw-new-horizon, #E3ECF2);' : '') + '">' +
+        '<span id="pf-titRowLabel' + n + '" style="flex:1; font-size:13px; color:#334;">Titular ' + n + '</span>' +
+        '<input type="text" id="' + porcTitId(n) + '" inputmode="decimal" style="width:84px; text-align:right;" placeholder="0" oninput="recalcTitularidad()">' +
+        '<span style="color:#556; font-weight:700;">%</span>' +
+      '</div>';
+    }
+    rows.innerHTML = html;
+    const pp = document.getElementById('pf-porcTit');
+    if (pp && !pp.value) pp.value = '100';
+  }
+
+  function renderTitularidadLabels() {
+    const val = id => { const e = document.getElementById(id); return e ? (e.value || '').trim() : ''; };
+    for (let n = 1; n <= MAX_TITULARES; n++) {
+      const lbl = document.getElementById('pf-titRowLabel' + n);
+      if (!lbl) continue;
+      const name = n === 1 ? val('pf-nombre') : val('pf-t' + n + 'nombre');
+      lbl.textContent = (n === 1 ? 'Titular 1 (principal)' : 'Titular ' + n) + (name ? ' — ' + name : '');
     }
   }
+
+  function parsePorc(id) {
+    const e = document.getElementById(id);
+    let t = (e ? e.value : '').replace('%', '').replace(/\s/g, '');
+    t = t.indexOf(',') >= 0 ? t.replace(/\./g, '').replace(',', '.') : t;
+    const x = parseFloat(t);
+    return isFinite(x) ? x : 0;
+  }
+
+  function recalcTitularidad() {
+    let total = 0;
+    for (let n = 1; n <= cantTitulares; n++) total += parsePorc(porcTitId(n));
+    const box = document.getElementById('pf-titularidadTotal');
+    const ok = Math.abs(total - 100) <= 0.1;
+    const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
+    if (box) {
+      if (ok) {
+        box.style.background = 'rgba(0,135,60,0.10)'; box.style.color = '#00873C';
+        box.textContent = '✓ Total: ' + fmt(total) + '% — correcto';
+      } else {
+        box.style.background = 'rgba(228,0,43,0.08)'; box.style.color = '#E4002B';
+        const dif = Math.round((100 - total) * 100) / 100;
+        box.textContent = '✗ Total: ' + fmt(total) + '% — ' + (dif > 0 ? 'falta ' + fmt(dif) + '%' : 'sobra ' + fmt(-dif) + '%');
+      }
+    }
+    return { ok: ok, total: total };
+  }
+
+  function setCantTitulares(n) {
+    cantTitulares = Math.max(1, Math.min(MAX_TITULARES, n | 0));
+    const grp = document.getElementById('pf-cantTitGroup');
+    if (grp) Array.prototype.forEach.call(grp.querySelectorAll('.toggle-btn'), (b, i) => b.classList.toggle('selected', (i + 1) === cantTitulares));
+    for (let i = 2; i <= MAX_TITULARES; i++) {
+      const blk = document.getElementById('pf-t' + i + 'fields');
+      if (blk) blk.classList.toggle('show', i <= cantTitulares);
+      const row = document.getElementById('pf-titRow' + i);
+      if (row) row.style.display = i <= cantTitulares ? 'flex' : 'none';
+    }
+    renderTitularidadLabels();
+    recalcTitularidad();
+  }
+
+  function initTitulares() {
+    const cont = document.getElementById('pf-titContainer');
+    if (cont) {
+      let html = '';
+      for (let n = 2; n <= MAX_TITULARES; n++) html += titularBlockHTML(n);
+      cont.innerHTML = html;
+    }
+    for (let n = 2; n <= MAX_TITULARES; n++) {
+      (function (n) {
+        const p = 'pf-t' + n;
+        crearPeritajeDni({
+          key: 't' + n,
+          quien: 'del titular ' + n,
+          origen: 'f01-titular-' + n,
+          dataBlockId: p + 'DataBlock',
+          lockMsgId: p + 'LockMsg',
+          prefill: ext => { prefillPersonaDesdeDni(ext, {
+            nombre: p + 'nombre', nroDoc: p + 'nroDoc', cuil: p + 'cuil', sexo: p + 'sexo',
+            fechaNac: p + 'fechaNac', nacionalidad: p + 'nacionalidad',
+            calle: p + 'calle', nro: p + 'nro',
+            localidad: p + 'localidad', provincia: p + 'provincia', cp: p + 'cp'
+          }); renderTitularidadLabels(); }
+        });
+      })(n);
+    }
+    buildTitularidadPanel();
+    setCantTitulares(1);
+  }
+  initTitulares();
 
   // Helper
   function g(id) { const el = document.getElementById(id); return el ? (el.value || '') : ''; }
@@ -2631,19 +2722,20 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     if (g('pf-conyugeNombre')) {
       items.push(['— CÓNYUGE —',''], ['Nombre cónyuge', g('pf-conyugeNombre')], ['CUIL cónyuge', g('pf-conyugeCuil')], ['Nupcias cónyuge', toggleValues['nupcias']||'']);
     }
-    if (document.getElementById('pf-tiene2do').checked) {
-      // Administracion necesita del 2º titular lo mismo que del titular:
-      // estado civil, e-mail, ocupacion y domicilio completo con CP.
-      items.push(['— 2º TITULAR —',''], ['Nombre', g('pf-t2nombre')], ['Doc.', g('pf-t2tipoDoc')+' '+g('pf-t2nroDoc')],
-        ['CUIL', g('pf-t2cuil')], ['Sexo', g('pf-t2sexo')],
-        ['Nacionalidad', g('pf-t2nacionalidad')], ['Autoridad emisora', g('pf-t2autoridad')],
-        ['Celular', g('pf-t2celular')], ['E-mail', g('pf-t2email')],
-        ['Fecha nac.', gDate('pf-t2fechaNac')], ['Lugar nac.', g('pf-t2lugarNac')],
-        ['Estado civil', g('pf-t2estadoCivil')], ['Ocupación', g('pf-t2ocupacion')],
-        ['Profesión / Actividad', g('pf-t2profesion')], ['% Tit.', g('pf-t2porcTit')],
-        ['— DOM. 2º TITULAR —',''],
-        ['Dirección', dirLine('pf-t2calle','pf-t2nro','pf-t2piso','pf-t2dpto')],
-        ['Localidad', g('pf-t2localidad')], ['Provincia', g('pf-t2provincia')], ['CP', g('pf-t2cp')]);
+    // Titulares adicionales (2..N): Administracion necesita de cada uno lo mismo
+    // que del titular principal (datos, % y domicilio completo con CP).
+    for (let n = 2; n <= cantTitulares; n++) {
+      const p = 'pf-t' + n;
+      items.push(['— TITULAR ' + n + ' —',''], ['Nombre', g(p+'nombre')], ['Doc.', g(p+'tipoDoc')+' '+g(p+'nroDoc')],
+        ['CUIL', g(p+'cuil')], ['Sexo', g(p+'sexo')],
+        ['Nacionalidad', g(p+'nacionalidad')], ['Autoridad emisora', g(p+'autoridad')],
+        ['Celular', g(p+'celular')], ['E-mail', g(p+'email')],
+        ['Fecha nac.', gDate(p+'fechaNac')], ['Lugar nac.', g(p+'lugarNac')],
+        ['Estado civil', g(p+'estadoCivil')], ['Ocupación', g(p+'ocupacion')],
+        ['Profesión / Actividad', g(p+'profesion')], ['% Tit.', g(porcTitId(n))],
+        ['— DOM. TITULAR ' + n + ' —',''],
+        ['Dirección', dirLine(p+'calle',p+'nro',p+'piso',p+'dpto')],
+        ['Localidad', g(p+'localidad')], ['Provincia', g(p+'provincia')], ['CP', g(p+'cp')]);
     }
     items.push(['— OPERACIÓN —',''], ['Cond. IVA', toggleValues['pf-iva']||''], ['Uso unidad', toggleValues['pf-uso']||'']);
     if ((toggleValues['pf-iva'] === 'Resp. Inscripto' || toggleValues['pf-iva'] === 'Monotributista') && pfConstanciaState && pfConstanciaState.ok) {
@@ -2734,15 +2826,6 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       }
     });
 
-    // Cédulas verdes
-    const prefix = formType === 'fisica' ? 'pf' : 'pj';
-    if (formType === 'fisica' && document.getElementById('pf-cedVerde').checked) {
-      doc.setFontSize(8.5); doc.setFont('helvetica', 'normal'); doc.setTextColor(100,110,120);
-      doc.text('Cédulas verdes adicionales:', margin, y);
-      doc.setFont('helvetica', 'bold'); doc.setTextColor(0,30,80);
-      doc.text(g('pf-cantVerdes'), margin + 48, y);
-      y += 5.5;
-    }
 
     // Firma
     y += 10;
@@ -2775,7 +2858,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         });
       };
       copiarDniPeritado(conyDni, 'cony', 'prev-pf-dniConFrente', 'prev-pf-dniConDorso');
-      copiarDniPeritado(t2Dni, 't2', 'prev-pf-dniT2Frente', 'prev-pf-dniT2Dorso');
+      for (let n = 2; n <= cantTitulares; n++) {
+        const per = peritajesDni['t' + n];
+        if (per) copiarDniPeritado(per, 't' + n, 'prev-pf-dniT' + n + 'Frente', 'prev-pf-dniT' + n + 'Dorso');
+      }
     }
     const imageKeys = formType === 'fisica'
       ? [
@@ -2783,11 +2869,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
           ['prev-pf-dni2','DNI Titular — Dorso'],
           ['prev-pf-dniConFrente','DNI Cónyuge — Frente'],
           ['prev-pf-dniConDorso', 'DNI Cónyuge — Dorso'],
-          ['prev-pf-dniCon','DNI Cónyuge (legacy)'],
-          ['prev-pf-dniT2Frente','DNI 2º Titular — Frente'],
-          ['prev-pf-dniT2Dorso', 'DNI 2º Titular — Dorso'],
-          ['prev-pf-dniT2','DNI 2º Titular (legacy)']
-        ]
+          ['prev-pf-dniCon','DNI Cónyuge (legacy)']
+        ].concat((function(){ const a=[]; for (let n=2;n<=cantTitulares;n++){ a.push(['prev-pf-dniT'+n+'Frente','DNI Titular '+n+' — Frente']); a.push(['prev-pf-dniT'+n+'Dorso','DNI Titular '+n+' — Dorso']); } return a; })())
       : [['prev-pj-dni1','DNI Firmante — Frente'],['prev-pj-dni2','DNI Firmante — Dorso']];
 
     const hasImages = imageKeys.filter(([k]) => uploadedImages[k]);
@@ -2931,11 +3014,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
           ['prev-pf-dni1',        'DNI Titular Frente'],
           ['prev-pf-dni2',        'DNI Titular Dorso'],
           ['prev-pf-dniConFrente','DNI Cónyuge Frente'],
-          ['prev-pf-dniConDorso', 'DNI Cónyuge Dorso'],
-          ['prev-pf-dniT2Frente', 'DNI 2º Titular Frente'],
-          ['prev-pf-dniT2Dorso',  'DNI 2º Titular Dorso'],
-          ['prev-pf-dniT2',       'DNI 2º Titular legacy']
-        ]
+          ['prev-pf-dniConDorso', 'DNI Cónyuge Dorso']
+        ].concat((function(){ const a=[]; for (let n=2;n<=cantTitulares;n++){ a.push(['prev-pf-dniT'+n+'Frente','DNI Titular '+n+' Frente']); a.push(['prev-pf-dniT'+n+'Dorso','DNI Titular '+n+' Dorso']); } return a; })())
       : [
           ['prev-pj-dni1', 'DNI Firmante Frente'],
           ['prev-pj-dni2', 'DNI Firmante Dorso']
@@ -3104,11 +3184,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       if (conyDni.dorsoUrl)  datosObj['DNI Cónyuge Dorso URL']  = conyDni.dorsoUrl;
       if (conyDni.analisis) datosObj['DNI Cónyuge análisis IA'] = JSON.stringify(conyDni.analisis);
 
-      // Lo mismo para el 2º titular: administracion tiene que poder ver que
-      // documento se perito y con que resultado.
-      if (t2Dni.frenteUrl) datosObj['DNI 2º Titular Frente URL'] = t2Dni.frenteUrl;
-      if (t2Dni.dorsoUrl)  datosObj['DNI 2º Titular Dorso URL']  = t2Dni.dorsoUrl;
-      if (t2Dni.analisis) datosObj['DNI 2º Titular análisis IA'] = JSON.stringify(t2Dni.analisis);
+      // Lo mismo para cada titular adicional (2..N): administracion tiene que poder
+      // ver que documento se perito y con que resultado.
+      for (let n = 2; n <= cantTitulares; n++) {
+        const per = peritajesDni['t' + n];
+        if (!per) continue;
+        if (per.frenteUrl) datosObj['DNI Titular ' + n + ' Frente URL'] = per.frenteUrl;
+        if (per.dorsoUrl)  datosObj['DNI Titular ' + n + ' Dorso URL']  = per.dorsoUrl;
+        if (per.analisis)  datosObj['DNI Titular ' + n + ' análisis IA'] = JSON.stringify(per.analisis);
+      }
 
       // Constancia de ARCA verificada (Resp. Inscripto / Monotributista): URL + condición detectada.
       if (pfConstanciaState && pfConstanciaState.url) {
